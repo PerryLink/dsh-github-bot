@@ -212,6 +212,7 @@ created pull request #7: https://github.com/o/r/pull/7 (main ← feat/shiny)
 | `maxDiffChars` | `8000` | reviews में पढ़े जाने वाले PR diffs की character सीमा |
 | `reviewMode` | `static` | Review engine: `static` (deterministic analyzer) या `model` (host के `subagents` seam से one-shot subagent; seam अनुपस्थित होने पर fail loud) |
 | `allowedActions` | `8 write actions` | Write-action whitelist; बाकी सब approval से पहले अस्वीकार |
+| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
 | `ci` | `{ enabled: false, … }` | CI integration section: polling review bot, status-check gate और one-shot `ci_run` tool (सभी `ci.*` keys इसी में हैं) |
 
 <details>
@@ -239,6 +240,7 @@ created pull request #7: https://github.com/o/r/pull/7 (main ← feat/shiny)
 | `requestTimeoutMs` | `30000` | प्रति request hard timeout; exceed होने पर fetch abort |
 | `apiBaseUrl` | `https://api.github.com` | GitHub REST base URL (GitHub Enterprise) |
 | `allowedActions` | `8 write actions` | Write-action whitelist; बाकी सब approval से पहले अस्वीकार |
+| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
 | `workspaceDir` | process cwd | read-only git inspection के लिए working directory |
 | `ci` | `{ enabled: false, … }` | CI integration section: polling review bot, status-check gate और one-shot `ci_run` tool (सभी `ci.*` keys इसी में हैं) |
 

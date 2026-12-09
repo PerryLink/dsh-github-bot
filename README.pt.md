@@ -212,6 +212,7 @@ Chaves mais usadas:
 | `maxDiffChars` | `8000` | Limite de caracteres para diffs de PR lidos nas revisões |
 | `reviewMode` | `static` | Motor de revisão: `static` (analisador determinístico) ou `model` (subagente de uso único pela seam `subagents` do host; falha em alto e bom som quando a seam está ausente) |
 | `allowedActions` | `8 ações de gravação` | Allowlist de ações de gravação; qualquer outra é negada antes da aprovação |
+| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
 | `ci` | `{ enabled: false, … }` | Seção de integração CI: bot de revisão por polling, barreira de status-check e a ferramenta de execução única `ci_run` (contém todas as chaves `ci.*`) |
 
 <details>
@@ -239,6 +240,7 @@ Chaves mais usadas:
 | `requestTimeoutMs` | `30000` | Timeout rígido por requisição; aborta o fetch ao exceder |
 | `apiBaseUrl` | `https://api.github.com` | URL base da API REST do GitHub (GitHub Enterprise) |
 | `allowedActions` | `8 ações de gravação` | Allowlist de ações de gravação; qualquer outra é negada antes da aprovação |
+| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
 | `workspaceDir` | process cwd | Diretório de trabalho para inspeção somente leitura do git |
 | `ci` | `{ enabled: false, … }` | Seção de integração CI: bot de revisão por polling, barreira de status-check e a ferramenta de execução única `ci_run` (contém todas as chaves `ci.*`) |
 

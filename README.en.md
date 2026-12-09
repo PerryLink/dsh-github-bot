@@ -212,6 +212,7 @@ Most-used keys:
 | `maxDiffChars` | `8000` | Character cap for PR diffs read into reviews |
 | `reviewMode` | `static` | Review engine: `static` (deterministic analyzer) or `model` (one-shot subagent through the host's `subagents` seam; fails loud when the seam is absent) |
 | `allowedActions` | `8 write actions` | Write-action whitelist; anything else is denied before approval |
+| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
 | `ci` | `{ enabled: false, … }` | CI integration section: polling review bot, status-check gate, and the one-shot `ci_run` tool (all `ci.*` keys live inside it) |
 
 <details>
@@ -239,6 +240,7 @@ Most-used keys:
 | `requestTimeoutMs` | `30000` | Hard per-request timeout; aborts the fetch when exceeded |
 | `apiBaseUrl` | `https://api.github.com` | GitHub REST base URL (GitHub Enterprise) |
 | `allowedActions` | `8 write actions` | Write-action whitelist; anything else is denied before approval |
+| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
 | `workspaceDir` | process cwd | Working directory for read-only git inspection |
 | `ci` | `{ enabled: false, … }` | CI integration section: polling review bot, status-check gate, and the one-shot `ci_run` tool (all `ci.*` keys live inside it) |
 
