@@ -11,7 +11,7 @@
 
 面向 DeepSeek Harness 的 GitHub 集成插件：创建、审查、合并与搜索 PR，读写 issue，附带 CI 复合动作、轮询式审查机器人与状态检查门禁。
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.1`（2026-11-22）。
+最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-09）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [家族](#perrylink-dsh-plugin-family) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -34,7 +34,7 @@ dsh plugin --profile <name> add dsh-github-bot
 
 </div>
 
-<sub>社区插件，与 DeepSeek 官方无关。唯一仓库：<https://github.com/PerryLink/dsh-github-bot>（Gitee 为镜像）。原名 `@perrylink/dsh-github`，旧 scoped 包已弃用。</sub>
+<sub>社区插件，与 DeepSeek 官方无关。唯一仓库：<https://github.com/PerryLink/dsh-github-bot>（Gitee 为镜像）。原名 `@perrylink/dsh-github`；旧仓已归档、只作指针，新功能只在本仓（npm 上旧包尚未 deprecate）。</sub>
 
 ## 它是什么
 
@@ -119,6 +119,37 @@ dsh plugin --profile <name> add dsh-github-bot
 - **后台审查 job** —— `/review` 跑在 `ctx.jobs` 上，复用宿主自带的 `job_list` / `job_output` / `job_kill` 工具面。
 - **韧性** —— 按 `Retry-After`/`x-ratelimit-reset` 退避重试 429；读工具并发安全；所有调用尊重取消信号。
 - **CI 界面** —— 一次性 `ci_run` 工具、轮询式审查机器人与状态检查门禁（复合动作 `action.yml`）。
+
+### GitHub Actions（最小权限）
+
+复合动作（`action.yml`）只需要下面四项权限；按实际任务裁剪（仅 `task: report` 可只留 `contents: read`），不要给 `contents: write` 或 `admin`：
+
+```yaml
+permissions:
+  contents: read        # diff、文件、仓库元数据
+  pull-requests: write  # 创建/更新/合并 PR、行内审查评论
+  issues: write         # 开 issue、评论、关闭
+  checks: write         # 在 PR head commit 上发布状态检查
+```
+
+```yaml
+- uses: PerryLink/dsh-github-bot@v0.10.1
+  with:
+    task: review
+    deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+    github-token: ${{ github.token }}
+    dsh-version: 0.2.3-alpha.4   # 固定版本，勿用 latest
+    plugin-version: 0.10.1       # 固定版本，勿用 latest
+```
+
+| PAT / GitHub App scope | 用途 | 对应工具 |
+|---|---|---|
+| `contents: read` | 读 diff、文件、仓库元数据 | `gh_review`、`gh_file`、`gh_repo`、`gh_checks` |
+| `pull-requests: write` | 建/改/合 PR、发审查评论 | `pr_create`、`pr_update`、`pr_merge`、`review_post`、`ci_run` |
+| `issues: write` | 开/评论/关 issue | `issue_open`、`issue_comment`、`issue_close` |
+| `checks: write` | 发布状态检查结论 | 状态检查门禁 / `ci_run` |
+
+`github.token` 的默认权限随仓库/组织设置而变；上面的 `permissions:` 块会把它收窄到该集合。PAT 请用 fine-grained token 并只勾选这四项（外加默认的 metadata 读取），不要复用带 `repo` 全权的 classic token。动作的 `dsh-version` / `plugin-version` 默认已钉版本；显式传 `latest` 会失去可复现性。
 
 ### 命令与工具面
 
@@ -307,7 +338,7 @@ token 不是配置字段。`tokenSource: auto` 每次操作按凭证接缝（`GI
 ## 权限与数据
 
 - **权限**：写操作走官方审批接缝；没有任何东西被重实现或绕过。插件在其 workshop manifest 中声明 `network:outbound` 与 `filesystem:write`。
-- **数据**：审查报告按 job id 存于进程内存；不向磁盘写任何持久数据。
+- **数据**：审查报告按 job id 存于进程内存；CI 管线会按 `ci.reportDir`（默认取 `DSH_GITHUB_CI_OUTPUT_DIR`，再退回工作区）写出 JSON + Markdown 报告文件，除此之外不写持久数据。
 - **会话日志**：插件不新增任何自定义会话事件类型；所有模型可见内容都走宿主已记录的界面（`tool/result`、`user/message`、`command/run`、`approval/asked`…）。命令排队的通知携带插件自己的可合并来源 kind `{ kind: 'dsh-github-bot', form: 'notice', summary }`——宿主没有兜底的 `plugin` kind，其会话格式准入路径会直接拒绝。
 
 ## 已知限制
@@ -340,7 +371,7 @@ token 不是配置字段。`tokenSource: auto` 每次操作按凭证接缝（`GI
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4`（2026-11-18 验证）：`engines.dsh >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`；P0 兼容路径已有回归测试。 |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-09 验证）：`engines.dsh >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`；P0 兼容路径已有回归测试。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 全部（host 插件；出站网络访问 GitHub） |
 | 模型 | 任意（静态审查是确定性的；`reviewMode: "model"` 为可选） |

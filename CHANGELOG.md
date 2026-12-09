@@ -1,10 +1,32 @@
 # Changelog
 
+## [0.10.1] - 2026-12-09
+
+### Fixed
+
+- **Current-host peers and devDependencies.** `@deepseek-ai/cordis` and `@deepseek-ai/schemastery` peers now also accept the 0.2.3-alpha.4 host line (`~4.2.0-alpha.3` / `~3.20.0-alpha.3`); devDependencies, the Compat workflow, and `dshWorkshop.compatibility.dshVersions` are aligned with `0.2.3-alpha.4`. The tool-interface tests select the native root through `ctx.tools.setRoot(new NativeToolRegistry())`, the 0.2.3-alpha.4 seam (the old executor plugin is gone).
+- **CI-driver approval no longer rewrites the agent's policy.** With `DSH_GITHUB_CI_DRIVER=1` and an action listed in `ci.autoApprove`, the gate allows only the in-flight call; it no longer calls `ctx.approval.setPolicy(agent, 'never')`. That rewrite permanently rejected every later approval (including bash writes a `fix-ci` run needs) and injected a fake "user changed the policy" message into the durable log.
+- **Approval reasons name the target.** `pr_create` shows the repository, base, and head; `pr_merge` / `pr_update` / `ci_run` show `owner/repo#n` (falling back to `defaultOwnerRepo`); `issue_open` / `issue_comment` / `issue_close` show the repository and number; `review_post` shows the recorded PR repository.
+
+### Changed
+
+- **Action inputs are pinned.** `action.yml` defaults `dsh-version` to `0.2.3-alpha.4` and `plugin-version` to `0.10.1` instead of `latest`. The five READMEs now document the composite action's least-privilege `permissions:` block and the PAT scope table.
+- README verification stamps and compatibility tables now say `0.2.3-alpha.4`; the "no data on disk" claim now mentions the CI report files under `ci.reportDir`; `SECURITY.md` says the 0.10.x line.
+- The old `@perrylink/dsh-github` repository is archived and remains a pointer only; new work lands here. The old npm package is not deprecated by this repository.
+
 ## [0.10.0] - 2026-12-09
 
 ### Added
 
 - **`enableWriteTools` (default `true`).** Set it to `false` to publish only the read tools (`gh_review`, `gh_issue`, `gh_search`, `gh_repo`, `gh_file`, `gh_repo_search`, `gh_checks`). Registered writes remain approval-gated and bounded by `allowedActions`; this is the opt-out form of the least-privilege surface the archived `dsh-github` repo shipped as default-off. The default stays `true` here so the upgrade is non-breaking.
+
+## [0.9.2] - 2026-11-22
+
+- Compatibility: declare DeepSeek Harness 0.2.3-alpha.1 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
+
+### Fixed
+
+- **The shipped browser bundle registers under the package name.** `scripts/bundle-client.mjs` hardcoded `id: "dsh-github-bot"`; DSH 0.2.1 keys client rows by package name (`dsh-github-bot`), so the loader fell back to the single-resource URL and re-executed the bundle, aborting web boot with `duplicate factory registration`. The wrapper now reads `package.json.name`, and `verify:artifacts` + `test/client-bundle.test.ts` assert the registration id.
 
 ## [0.9.1] - 2026-11-21
 
@@ -103,16 +125,6 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Correct the release date in the previous section, which was stamped with the literal string `undefined` by the release stamper. No content or behaviour change; the version is bumped only because npm will not republish an existing version.
 
-
-## [Unreleased]
-
-## [0.9.2] - 2026-11-22
-
-- Compatibility: declare DeepSeek Harness 0.2.3-alpha.1 support (>=0.2.3-0 <0.3.0-0 in engines.dsh and every @deepseek-ai/dsh-* peer range) and refresh README verification stamps.
-
-### Fixed
-
-- **The shipped browser bundle registers under the package name.** `scripts/bundle-client.mjs` hardcoded `id: "dsh-github-bot"`; DSH 0.2.1 keys client rows by package name (`dsh-github-bot`), so the loader fell back to the single-resource URL and re-executed the bundle, aborting web boot with `duplicate factory registration`. The wrapper now reads `package.json.name`, and `verify:artifacts` + `test/client-bundle.test.ts` assert the registration id.
 
 ## [0.7.18] - 2026-10-05
 

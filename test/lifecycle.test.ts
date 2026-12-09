@@ -8,6 +8,7 @@
 import { Context, type Fiber } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 import { describe, expect, it } from 'vitest'
 import * as plugin from '../src/index.ts'
 import { applyWithDeps, Config, type PluginConfig } from '../src/index.ts'
@@ -45,6 +46,7 @@ describe('fiber disposal', () => {
     const ctx = new Context()
     ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
     await ctx.plugin(ToolRuntime)
+    ctx.tools.setRoot(new NativeToolRegistry())
     ctx.provide('commands', new MockCommands())
     ctx.provide('jobs', new MockJobs())
     ctx.provide('approval', new MockApproval())
@@ -82,6 +84,7 @@ describe('fiber disposal', () => {
     const ctx = new Context()
     ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
     await ctx.plugin(ToolRuntime)
+    ctx.tools.setRoot(new NativeToolRegistry())
     ctx.provide('commands', new MockCommands())
     ctx.provide('jobs', new MockJobs())
     ctx.provide('approval', new MockApproval())

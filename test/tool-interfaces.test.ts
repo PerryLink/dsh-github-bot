@@ -9,7 +9,7 @@
 import { Context, type Fiber } from '@deepseek-ai/cordis'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import { NativeToolRegistry } from '@deepseek-ai/dsh-tool-registry-native'
 import { describe, expect, it } from 'vitest'
 import { applyWithDeps, Config, type PluginConfig } from '../src/index.ts'
 import { MockApproval, MockCommands, MockCredentials, MockJobs, TOKEN, jsonResponse, stubFetch } from './helpers.ts'
@@ -32,9 +32,9 @@ async function mountRuntime() {
   const ctx = new Context()
   ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
   await ctx.plugin(ToolRuntime)
-  // 0.2.2 moved the actual call execution behind an executor plugin; the host
-  // mounts the native one, so the test composition must do the same.
-  await ctx.plugin(NativeToolExecutor)
+  // 0.2.3-alpha.4 selects a root registry instead of mounting an executor
+  // plugin; the host's native root is what the real composition uses.
+  ctx.tools.setRoot(new NativeToolRegistry())
   ctx.provide('commands', new MockCommands())
   ctx.provide('jobs', new MockJobs())
   ctx.provide('approval', new MockApproval())
@@ -62,8 +62,7 @@ describe('gh_repo tool three interfaces', () => {
     const { ctx, fiber } = await mountRuntime()
     try {
       // 1. Model-visible schema: the registry's normalized projection.
-      const schemas = ctx.tools.schemas()
-      const schema = schemas.find(entry => entry.name === 'gh_repo')
+      const schema = ctx.tools.getAll().find(entry => entry.name === 'gh_repo')
       expect(schema).toBeDefined()
       expect(schema?.parameters).toMatchObject({
         type: 'object',
@@ -119,7 +118,7 @@ describe('gh_repo tool three interfaces', () => {
     const ctx = new Context()
     ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
     await ctx.plugin(ToolRuntime)
-    await ctx.plugin(NativeToolExecutor)
+    ctx.tools.setRoot(new NativeToolRegistry())
     ctx.provide('commands', new MockCommands())
     ctx.provide('jobs', new MockJobs())
     ctx.provide('approval', new MockApproval())

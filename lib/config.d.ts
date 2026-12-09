@@ -114,6 +114,8 @@ export interface Config {
     apiBaseUrl: string;
     /** Whitelist of write actions; everything else is denied before approval. */
     allowedActions: GithubAction[];
+    /** Register the write tools; false publishes only the read surface. */
+    enableWriteTools: boolean;
     /** Working directory for read-only git inspection; defaults to the process cwd. */
     workspaceDir?: string;
     /** CI integration: bot, gate, and one-shot runner (see {@link CiConfig}). */

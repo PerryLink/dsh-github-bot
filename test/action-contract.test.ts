@@ -13,7 +13,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
-const actionYml = readFileSync(join(fileURLToPath(new URL('..', import.meta.url)), 'action.yml'), 'utf8').replace(/\r\n/g, '\n')
+const root = fileURLToPath(new URL('..', import.meta.url))
+const actionYml = readFileSync(join(root, 'action.yml'), 'utf8').replace(/\r\n/g, '\n')
+const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string }
 
 const REQUIRED_INPUTS = [
   'task', 'pr', 'owner-repo', 'task-prompt', 'model', 'engine', 'deepseek-api-key',
@@ -51,6 +53,18 @@ describe('action.yml contract', () => {
     for (const output of REQUIRED_OUTPUTS) {
       expect(actionYml, `output "${output}" has no value`).toMatch(new RegExp(`^  ${output}:\n\\s+description:.*\n\\s+value: \\$\\{\\{`, 'm'))
     }
+  })
+
+  it('pins the install inputs instead of tracking latest', () => {
+    const defaults = new Map<string, string>()
+    for (const input of ['dsh-version', 'plugin-version']) {
+      const match = new RegExp(`^  ${input}:\\n(?:.*\\n)*?\\s+default: '([^']+)'`, 'm').exec(actionYml)
+      expect(match?.[1], `input "${input}" has no default`).toBeDefined()
+      defaults.set(input, match![1]!)
+    }
+    expect(defaults.get('dsh-version')).toBe('0.2.3-alpha.4')
+    expect(defaults.get('plugin-version')).toBe(pkg.version)
+    expect([...defaults.values()]).not.toContain('latest')
   })
 
   it('runs the four pipeline steps in order', () => {

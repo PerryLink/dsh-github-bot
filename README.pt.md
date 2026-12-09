@@ -11,7 +11,7 @@
 
 Um plugin de integração com o GitHub para DeepSeek Harness: cria, revisa, mescla e pesquisa pull requests, lê e escreve issues, com uma ação composta de CI, um bot de revisão por polling e uma barreira de status-check.
 
-Última verificação: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+Última verificação: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-09).
 
 [Instalar](#instalação-em-três-passos) · [Configuração](#configuração) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -34,7 +34,7 @@ dsh plugin --profile <name> add dsh-github-bot
 
 </div>
 
-<sub>Plugin da comunidade, sem afiliação com a DeepSeek. Repositório canônico: <https://github.com/PerryLink/dsh-github-bot> (o Gitee é um espelho). Antes `@perrylink/dsh-github`; o pacote com escopo está obsoleto.</sub>
+<sub>Plugin da comunidade, sem afiliação com a DeepSeek. Repositório canônico: <https://github.com/PerryLink/dsh-github-bot> (o Gitee é um espelho). Antes `@perrylink/dsh-github`; o repositório antigo está arquivado e serve apenas de ponteiro — o trabalho novo acontece aqui (o pacote npm antigo ainda não foi depreciado).</sub>
 
 ## O que é
 
@@ -119,6 +119,37 @@ dsh plugin --profile <name> add dsh-github-bot
 - **Jobs de revisão em segundo plano** — `/review` roda em `ctx.jobs` com a superfície própria do host `job_list` / `job_output` / `job_kill`.
 - **Resiliência** — nova tentativa 429 com backoff `Retry-After`/`x-ratelimit-reset`; as ferramentas de leitura são seguras sob concorrência; todas as chamadas respeitam cancelamento.
 - **Superfície de CI** — a ferramenta de uso único `ci_run`, um bot de revisão por polling e uma barreira de status-check (ação composta `action.yml`).
+
+### GitHub Actions (privilégio mínimo)
+
+A action composta (`action.yml`) precisa apenas destas quatro permissões. Reduza conforme a tarefa (uma execução `task: report` pode manter só `contents: read`); nunca conceda `contents: write` ou `admin`:
+
+```yaml
+permissions:
+  contents: read        # diff, arquivos, metadados do repositório
+  pull-requests: write  # criar/atualizar/mesclar PRs e comentários de revisão
+  issues: write         # abrir, comentar e fechar issues
+  checks: write         # publicar o status check no commit head do PR
+```
+
+```yaml
+- uses: PerryLink/dsh-github-bot@v0.10.1
+  with:
+    task: review
+    deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+    github-token: ${{ github.token }}
+    dsh-version: 0.2.3-alpha.4   # fixado; não use latest
+    plugin-version: 0.10.1       # fixado; não use latest
+```
+
+| Escopo de PAT / GitHub App | Para quê | Ferramentas |
+|---|---|---|
+| `contents: read` | diff, arquivos, metadados | `gh_review`, `gh_file`, `gh_repo`, `gh_checks` |
+| `pull-requests: write` | criar/atualizar/mesclar PRs, publicar revisões | `pr_create`, `pr_update`, `pr_merge`, `review_post`, `ci_run` |
+| `issues: write` | abrir/comentar/fechar issues | `issue_open`, `issue_comment`, `issue_close` |
+| `checks: write` | publicar a conclusão do status check | portão de status / `ci_run` |
+
+As permissões padrão de `github.token` dependem das configurações do repositório/organização; o bloco `permissions:` acima as restringe a este conjunto. Para um PAT, use um token fine-grained apenas com estes quatro escopos (mais a leitura implícita de metadados); nunca reutilize um token clássico com `repo` total. Os padrões de `dsh-version` / `plugin-version` da action são fixados; passar `latest` perde reprodutibilidade.
 
 ### Superfície de comandos e ferramentas
 
@@ -306,7 +337,7 @@ O `reviewMode: "static"` padrão é um analisador de regras determinístico: zer
 ## Permissões e dados
 
 - **Permissões**: as gravações usam a camada de aprovação oficial; nada é reimplementado nem contornado. O plugin declara `network:outbound` e `filesystem:write` em seu manifesto de workshop.
-- **Dados**: o relatório de revisão vive na memória do processo, indexado pelo id do job; nada durável é gravado em disco.
+- **Dados**: os relatórios de revisão vivem na memória do processo, indexados pelo id do job; o pipeline de CI grava arquivos JSON + Markdown em `ci.reportDir` (padrão: `DSH_GITHUB_CI_OUTPUT_DIR`, depois o workspace). Nada mais é durável.
 - **Log de sessão**: o plugin não adiciona tipos de evento de sessão personalizados; todo conteúdo visível ao modelo flui por superfícies registradas pelo host (`tool/result`, `user/message`, `command/run`, `approval/asked`…). Os avisos que os comandos enfileiram carregam o kind de origem próprio do plugin, `{ kind: 'dsh-github-bot', form: 'notice', summary }` — o host não tem um kind `plugin` genérico e sua rota de admissão do formato de sessão o recusa de imediato.
 
 ## Limitações conhecidas
@@ -339,7 +370,7 @@ Evidência estática: `dsh-plugin-doctor` K10–K13 retornam `pass` em todas as 
 
 | Superfície | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (verificado em 2026-11-18): `engines.dsh >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; os caminhos de compatibilidade P0 têm testes de regressão. |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (verificado em 2026-12-09): `engines.dsh >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; os caminhos de compatibilidade P0 têm testes de regressão. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Plataformas | Todas (plugin host; rede de saída para o GitHub) |
 | Modelo | Qualquer (a revisão estática é determinística; `reviewMode: "model"` é opcional) |
