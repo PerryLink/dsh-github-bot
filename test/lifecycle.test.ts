@@ -77,4 +77,37 @@ describe('fiber disposal', () => {
       await ctx.fiber.dispose()
     }
   })
+
+  it('publishes only the read surface when enableWriteTools is false', async () => {
+    const ctx = new Context()
+    ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
+    await ctx.plugin(ToolRuntime)
+    ctx.provide('commands', new MockCommands())
+    ctx.provide('jobs', new MockJobs())
+    ctx.provide('approval', new MockApproval())
+    ctx.provide('credentials', new MockCredentials())
+
+    const config = Config({ enableWriteTools: false }) as PluginConfig
+    const fiber: Fiber = await ctx.plugin({
+      name: 'dsh-github-bot',
+      inject: ['tools', 'commands', 'jobs', 'approval', 'credentials'],
+      apply: (child: Context, resolved: PluginConfig) => applyWithDeps(child, resolved, {
+        runGit: async () => ({ stdout: '' }),
+        runGh: async () => ({ stdout: '' }),
+        fetchImpl: async () => { throw new Error('no network in tests') },
+      }),
+    }, config)
+
+    try {
+      for (const name of ['pr_create', 'pr_merge', 'pr_update', 'review_post', 'issue_open', 'issue_comment', 'issue_close', 'ci_run']) {
+        expect(ctx.tools.get(name)).toBeUndefined()
+      }
+      for (const name of ['gh_review', 'gh_issue', 'gh_search', 'gh_repo', 'gh_file']) {
+        expect(ctx.tools.get(name)).toBeDefined()
+      }
+    } finally {
+      await fiber.dispose()
+      await ctx.fiber.dispose()
+    }
+  })
 })

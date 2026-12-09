@@ -212,6 +212,7 @@ created pull request #7: https://github.com/o/r/pull/7 (main ← feat/shiny)
 | `maxDiffChars` | `8000` | 审查读取 PR diff 的字符数上限 |
 | `reviewMode` | `static` | 评审引擎：`static`（确定性分析器）或 `model`（经宿主 `subagents` 接缝的一次性 subagent；接缝缺失时响亮失败） |
 | `allowedActions` | `8 项写动作` | 写动作白名单；名单外直接拒绝，先于审批 |
+| `enableWriteTools` | `true` | 是否注册写工具；设为 `false` 只发布读工具（least privilege）。已注册的写工具仍受 `allowedActions` 与审批约束。 |
 | `ci` | `{ enabled: false, … }` | CI 集成段：轮询式审查机器人、状态检查门禁与一次性 `ci_run` 工具（其下为全部 `ci.*` 子键） |
 
 <details>

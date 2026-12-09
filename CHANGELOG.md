@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.10.0] - 2026-12-09
+
+### Added
+
+- **`enableWriteTools` (default `true`).** Set it to `false` to publish only the read tools (`gh_review`, `gh_issue`, `gh_search`, `gh_repo`, `gh_file`, `gh_repo_search`, `gh_checks`). Registered writes remain approval-gated and bounded by `allowedActions`; this is the opt-out form of the least-privilege surface the archived `dsh-github` repo shipped as default-off. The default stays `true` here so the upgrade is non-breaking.
+
 ## [0.9.1] - 2026-11-21
 
 ### Changed

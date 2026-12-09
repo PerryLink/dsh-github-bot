@@ -118,6 +118,8 @@ export interface Config {
   apiBaseUrl: string
   /** Whitelist of write actions; everything else is denied before approval. */
   allowedActions: GithubAction[]
+  /** Register the write tools; false publishes only the read surface. */
+  enableWriteTools: boolean
   /** Working directory for read-only git inspection; defaults to the process cwd. */
   workspaceDir?: string
   /** CI integration: bot, gate, and one-shot runner (see {@link CiConfig}). */
@@ -266,6 +268,9 @@ export const Config: z<Config> = z.object({
   allowedActions: z.array(z.union(CI_ACTION_VALUES))
     .default(['pr.create', 'review.post', 'issue.create', 'issue.comment', 'issue.close', 'pr.merge', 'pr.update', 'ci.run'])
     .description('Write actions this plugin may perform; each still requires approval.'),
+  enableWriteTools: z.boolean()
+    .default(true)
+    .description('Register the write tools (pr_create, pr_merge, pr_update, review_post, issue_open, issue_comment, issue_close, and ci_run with ci.enabled). Default true keeps the pre-0.10 behaviour; set false for a read-only tool surface. Registered writes stay approval-gated and bounded by allowedActions.'),
   workspaceDir: z.string()
     .description('Working directory for read-only git inspection (defaults to process cwd).'),
   ci: CiConfig
