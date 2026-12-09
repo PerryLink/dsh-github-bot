@@ -11,7 +11,7 @@
 
 DeepSeek Harness के लिए GitHub एकीकरण प्लगइन: pull request बनाएँ, समीक्षा करें, merge करें और खोजें; issue पढ़ें-लिखें; साथ में CI composite action, polling review bot और status-check gate।
 
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.1` (2026-11-22).
+अंतिम सत्यापन: DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-09).
 
 [इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -34,7 +34,7 @@ dsh plugin --profile <name> add dsh-github-bot
 
 </div>
 
-<sub>सामुदायिक प्लगइन, DeepSeek से असंबद्ध। कैनोनिकल रिपॉज़िटरी: <https://github.com/PerryLink/dsh-github-bot> (Gitee एक मिरर है)। पहले नाम `@perrylink/dsh-github` था; scoped पैकेज अब अप्रचलित है।</sub>
+<sub>सामुदायिक प्लगइन, DeepSeek से असंबद्ध। कैनोनिकल रिपॉज़िटरी: <https://github.com/PerryLink/dsh-github-bot> (Gitee एक मिरर है)। पहले नाम `@perrylink/dsh-github` था; पुराना repository archived है और केवल pointer है — नया काम यहीं होता है (पुराना npm पैकेज अभी deprecate नहीं हुआ)।</sub>
 
 ## यह क्या है
 
@@ -119,6 +119,37 @@ dsh plugin --profile <name> add dsh-github-bot
 - **बैकग्राउंड review jobs** — `/review` host की अपनी `job_list` / `job_output` / `job_kill` सतह के साथ `ctx.jobs` पर चलता है।
 - **लचीलापन** — `Retry-After`/`x-ratelimit-reset` backoff के साथ 429 retry; read tools concurrency-safe; सभी calls cancellation का सम्मान करते हैं।
 - **CI सतह** — one-shot `ci_run` tool, polling review bot और status-check gate (composite action `action.yml`)।
+
+### GitHub Actions (न्यूनतम अनुमतियाँ)
+
+composite action (`action.yml`) को केवल ये चार permissions चाहिए। काम के अनुसार घटाएँ (`task: report` के लिए केवल `contents: read` पर्याप्त है); `contents: write` या `admin` कभी न दें:
+
+```yaml
+permissions:
+  contents: read        # diff, फ़ाइलें, repository metadata
+  pull-requests: write  # PR बनाना/बदलना/merge करना और review comments
+  issues: write         # issue खोलना, comment करना, बंद करना
+  checks: write         # PR head commit पर status check प्रकाशित करना
+```
+
+```yaml
+- uses: PerryLink/dsh-github-bot@v0.10.1
+  with:
+    task: review
+    deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
+    github-token: ${{ github.token }}
+    dsh-version: 0.2.3-alpha.4   # pinned; latest न दें
+    plugin-version: 0.10.1       # pinned; latest न दें
+```
+
+| PAT / GitHub App scope | किसके लिए | टूल |
+|---|---|---|
+| `contents: read` | diff, फ़ाइलें, repository metadata | `gh_review`, `gh_file`, `gh_repo`, `gh_checks` |
+| `pull-requests: write` | PR बनाना/बदलना/merge, review प्रकाशित करना | `pr_create`, `pr_update`, `pr_merge`, `review_post`, `ci_run` |
+| `issues: write` | issue खोलना/comment/बंद करना | `issue_open`, `issue_comment`, `issue_close` |
+| `checks: write` | status-check निष्कर्ष प्रकाशित करना | status-check gate / `ci_run` |
+
+`github.token` की default permissions repository/organization settings पर निर्भर हैं; ऊपर का `permissions:` block उन्हें इसी सेट तक सीमित करता है। PAT के लिए fine-grained token लें और केवल ये चार scopes (साथ में implicit metadata read) चुनें; पूर्ण `repo` वाला classic token दोबारा न इस्तेमाल करें। action के `dsh-version` / `plugin-version` defaults pinned हैं; `latest` देने पर reproducibility चली जाती है।
 
 ### कमांड और टूल सतह
 
@@ -306,7 +337,7 @@ Token configuration field नहीं है। `tokenSource: auto` प्र�
 ## अनुमतियाँ और डेटा
 
 - **अनुमतियाँ**: writes official approval seam पर चलते हैं; कुछ भी re-implement या bypass नहीं किया जाता। Plugin अपने workshop manifest में `network:outbound` और `filesystem:write` घोषित करता है।
-- **डेटा**: review report process memory में job id के आधार पर रहती है; disk पर कुछ भी durable नहीं लिखा जाता।
+- **डेटा**: review reports process memory में job id के आधार पर रहती हैं; CI pipeline `ci.reportDir` (default: `DSH_GITHUB_CI_OUTPUT_DIR`, फिर workspace) में JSON + Markdown report फ़ाइलें लिखता है। इसके अलावा कुछ durable नहीं है।
 - **Session log**: plugin कोई custom session event types नहीं जोड़ता; सारा model-visible content host-logged surfaces से होकर बहता है (`tool/result`, `user/message`, `command/run`, `approval/asked`…). Commands जो notices queue करते हैं वे plugin का अपना source kind ले जाते हैं, `{ kind: 'dsh-github-bot', form: 'notice', summary }` — host में कोई catch-all `plugin` kind नहीं है, और उसका session-format admission path उसे सीधे अस्वीकार करता है।
 
 ## ज्ञात सीमाएँ
@@ -339,7 +370,7 @@ Token configuration field नहीं है। `tokenSource: auto` प्र�
 
 | सतह | स्थिति |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.2-rc.4` (2026-11-18 को सत्यापित): `engines.dsh >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0`; P0 compatibility पथों के regression tests हैं। |
+| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-09 को सत्यापित): `engines.dsh >=0.2.1-0 <0.3.0 \|\| >=0.2.2-0 <0.3.0 \|\| >=0.2.3-0 <0.3.0-0`; P0 compatibility पथों के regression tests हैं। |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | प्लेटफ़ॉर्म | सभी (host plugin; GitHub तक outbound network) |
 | मॉडल | कोई भी (static review deterministic है; `reviewMode: "model"` वैकल्पिक) |

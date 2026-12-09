@@ -97,25 +97,56 @@ function firstLine(value: string, max: number): string {
   return line.length > max ? `${line.slice(0, max)}…` : line
 }
 
+/**
+ * The repository an approval prompt should name. Explicit tool arguments win,
+ * then a repository parsed out of a PR reference, then `defaultOwnerRepo`.
+ * The git-origin fallback is resolved asynchronously by the tool itself, so
+ * when nothing is known the caller omits the repository rather than guessing.
+ */
+function targetRepo(args: Record<string, unknown>, state: GithubState, fromPr?: string): string | undefined {
+  if (typeof args.ownerRepo === 'string' && args.ownerRepo.trim().length > 0) return args.ownerRepo.trim()
+  if (fromPr !== undefined) return fromPr
+  const fallback = state.config.defaultOwnerRepo?.trim()
+  return fallback !== undefined && fallback.length > 0 ? fallback : undefined
+}
+
+/** `owner/repo#7` when the repository is known, else the raw reference. */
+function prTarget(input: unknown, state: GithubState): string {
+  if (typeof input !== 'string') return ''
+  const ref = state.parsePrRef(input)
+  if (ref === null) return ` ${input}`
+  const repo = targetRepo({}, state, ref.repo)
+  return repo === undefined ? ` #${ref.number}` : ` ${repo}#${ref.number}`
+}
+
+/** `owner/repo#9` for the issue tools, whose number lives in `issueNumber`. */
+function issueTarget(args: Record<string, unknown>, state: GithubState): string {
+  const repo = targetRepo(args, state)
+  const number = typeof args.issueNumber === 'number' ? `#${args.issueNumber}` : ''
+  const suffix = repo === undefined ? number : `${repo}${number}`
+  return suffix.length === 0 ? '' : ` ${suffix}`
+}
+
 /** Human-readable reason for the approval prompt of one write call. */
 function askReason(toolName: string, args: Record<string, unknown>, state: GithubState): string {
   if (toolName === 'pr_create') {
-    return `create GitHub pull request ${titledPreview(args)}`
+    const repo = targetRepo(args, state)
+    const base = typeof args.base === 'string' ? args.base : '(default)'
+    const head = typeof args.head === 'string' ? args.head : '(current branch)'
+    return `create GitHub pull request ${titledPreview(args)} in ${repo ?? '(git origin repo)'} (base ${base} ← head ${head})`
   }
   if (toolName === 'pr_merge') {
-    const target = typeof args.pr === 'string' ? ` ${args.pr}` : ''
     const method = typeof args.mergeMethod === 'string' ? args.mergeMethod : 'merge'
     const deleteBranch = args.deleteBranch === true ? ' (delete head branch after merge)' : ''
-    return `merge GitHub pull request${target} via ${method}${deleteBranch}`
+    return `merge GitHub pull request${prTarget(args.pr, state)} via ${method}${deleteBranch}`
   }
   if (toolName === 'pr_update') {
-    const target = typeof args.pr === 'string' ? ` ${args.pr}` : ''
     const edits: string[] = []
     if (typeof args.title === 'string') edits.push(`title "${firstLine(args.title, 60)}"`)
     if (typeof args.state === 'string') edits.push(`state ${args.state}`)
     if (typeof args.base === 'string') edits.push(`base ${args.base}`)
     if (typeof args.body === 'string' && args.body.trim().length > 0) edits.push(`body ${args.body.trim().length} chars`)
-    return `update GitHub pull request${target}${edits.length > 0 ? ` (${edits.join('; ')})` : ''}`
+    return `update GitHub pull request${prTarget(args.pr, state)}${edits.length > 0 ? ` (${edits.join('; ')})` : ''}`
   }
   if (toolName === 'review_post') {
     if (typeof args.jobId !== 'string') return 'post GitHub review comments'
@@ -124,8 +155,8 @@ function askReason(toolName: string, args: Record<string, unknown>, state: Githu
     const target = record === undefined || record.report === null
       ? `job ${args.jobId}`
       : isModelReview
-        ? `PR #${record.pr} (model review)`
-        : `PR #${record.pr} (${record.report.findings.length} finding(s))`
+        ? `PR ${record.repo}#${record.pr} (model review)`
+        : `PR ${record.repo}#${record.pr} (${record.report.findings.length} finding(s))`
     const mode = args.mode === 'inline' ? 'inline' : 'summary'
     const override = typeof args.body === 'string' && args.body.trim().length > 0
       ? `; body override: ${firstLine(args.body.trim(), 80)}`
@@ -133,21 +164,19 @@ function askReason(toolName: string, args: Record<string, unknown>, state: Githu
     return `post GitHub review comments for ${target} (${mode})${override}`
   }
   if (toolName === 'issue_open') {
-    return `create GitHub issue ${titledPreview(args)}`
+    const repo = targetRepo(args, state)
+    return `create GitHub issue ${titledPreview(args)}${repo === undefined ? '' : ` in ${repo}`}`
   }
   if (toolName === 'issue_comment') {
-    const number = typeof args.issueNumber === 'number' ? ` #${args.issueNumber}` : ''
     const body = typeof args.body === 'string' ? args.body.trim() : ''
-    return `comment on GitHub issue${number}${body.length === 0 ? '' : ` (body ${body.length} chars)`}`
+    return `comment on GitHub issue${issueTarget(args, state)}${body.length === 0 ? '' : ` (body ${body.length} chars)`}`
   }
   if (toolName === 'issue_close') {
-    const number = typeof args.issueNumber === 'number' ? ` #${args.issueNumber}` : ''
-    return `close GitHub issue${number}`
+    return `close GitHub issue${issueTarget(args, state)}`
   }
   if (toolName === 'ci_run') {
-    const target = typeof args.pr === 'string' ? ` ${args.pr}` : ''
     const task = typeof args.task === 'string' ? args.task : 'review'
-    return `run CI ${task} for GitHub pull request${target} (posts review comments and a status check)`
+    return `run CI ${task} for GitHub pull request${prTarget(args.pr, state)} (posts review comments and a status check)`
   }
   return 'perform a GitHub write action'
 }
@@ -172,11 +201,12 @@ export function registerApprovalGate(ctx: Context, state: GithubState): () => vo
       return { kind: 'deny', reason: `dsh-github-bot: action "${action ?? exec.name}" is not in allowedActions` }
     }
     if (state.isCiDriver && state.config.ci.autoApprove.includes(action)) {
-      // The CI driver bypasses the prompt through the official policy seam:
-      // pin the calling agent's approval policy to 'never' (no escalation, no
-      // prompt) and allow the in-flight call. The host hands us its own Agent
-      // handle, which is exactly what setPolicy declares.
-      if (exec.agent !== undefined) ctx.approval.setPolicy(exec.agent, 'never')
+      // The CI driver is unattended and cannot answer a prompt, so the gate
+      // allows exactly the actions its config lists. This is scoped to the
+      // in-flight call: never rewrite the calling agent's approval policy
+      // (a permanent 'never' would reject every later approval, including the
+      // bash writes a fix-ci run still needs, and is a fake "user operation"
+      // in the durable log).
       return { kind: 'allow' }
     }
     if (isUnattendedFullAccess(ctx, exec)) {

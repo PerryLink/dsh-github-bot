@@ -51,9 +51,21 @@ async function decide(services: Awaited<ReturnType<typeof loaded>>, name: string
 describe('approval gate (tools/pre-execute)', () => {
   it('asks for approval on pr_create with a readable reason', async () => {
     const services = await loaded()
-    const decision = await decide(services, 'pr_create', { title: 'my PR' })
+    const decision = await decide(services, 'pr_create', { title: 'my PR', ownerRepo: 'o/r', base: 'main', head: 'feat/shiny' })
     expect(decision).toMatchObject({ kind: 'ask' })
-    expect((decision as { reason: string }).reason).toContain('create GitHub pull request "my PR"')
+    const reason = (decision as { reason: string }).reason
+    expect(reason).toContain('create GitHub pull request "my PR" in o/r')
+    expect(reason).toContain('(base main ← head feat/shiny)')
+  })
+
+  it('names the configured repository of a bare PR or issue number in the reason', async () => {
+    const services = await loaded()
+    const merge = await decide(services, 'pr_merge', { pr: '#7' })
+    expect((merge as { reason: string }).reason).toContain('merge GitHub pull request o/r#7')
+    const update = await decide(services, 'pr_update', { pr: '7', title: 'x' })
+    expect((update as { reason: string }).reason).toContain('update GitHub pull request o/r#7')
+    const ci = await decide(services, 'ci_run', { task: 'analyze', pr: '7' })
+    expect((ci as { reason: string }).reason).toContain('run CI analyze for GitHub pull request o/r#7')
   })
 
   it('previews the body size in write reasons', async () => {
@@ -63,7 +75,9 @@ describe('approval gate (tools/pre-execute)', () => {
     const issue = await decide(services, 'issue_open', { title: 'bug', body: 'details here' })
     expect((issue as { reason: string }).reason).toContain('(body 12 chars)')
     const comment = await decide(services, 'issue_comment', { issueNumber: 9, body: 'hi there' })
-    expect((comment as { reason: string }).reason).toContain('comment on GitHub issue #9 (body 8 chars)')
+    expect((comment as { reason: string }).reason).toContain('comment on GitHub issue o/r#9 (body 8 chars)')
+    const opened = await decide(services, 'issue_open', { title: 'bug', ownerRepo: 'acme/widgets' })
+    expect((opened as { reason: string }).reason).toContain('create GitHub issue "bug" in acme/widgets')
   })
 
   it('asks for approval on issue_open, issue_comment, issue_close, and review_post', async () => {
@@ -117,7 +131,7 @@ describe('approval gate (tools/pre-execute)', () => {
     const decision = await decide(services, 'review_post', { jobId, mode: 'inline', body: 'polished review summary' })
     expect(decision).toMatchObject({ kind: 'ask' })
     const reason = (decision as { reason: string }).reason
-    expect(reason).toContain('PR #7 (1 finding(s))')
+    expect(reason).toContain('PR o/r#7 (1 finding(s))')
     expect(reason).toContain('(inline)')
     expect(reason).toContain('body override: polished review summary')
   })
@@ -163,7 +177,7 @@ describe('approval gate (tools/pre-execute)', () => {
     await services.jobs.hooks(jobId).done
     const decision = await decide(services, 'review_post', { jobId })
     expect(decision).toMatchObject({ kind: 'ask' })
-    expect((decision as { reason: string }).reason).toContain('PR #7 (model review)')
+    expect((decision as { reason: string }).reason).toContain('PR o/r#7 (model review)')
   })
 
   it('delegates non-write tools via next()', async () => {

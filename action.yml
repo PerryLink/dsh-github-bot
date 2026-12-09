@@ -9,6 +9,10 @@
 # CLI — no curl, gh, jq, or third-party CLI tools. Secrets travel only through
 # environment variables and the plugin's per-operation token resolution; they
 # are never logged or interpolated into prompts.
+#
+# Minimum token permissions (mirrored in every README's "GitHub Actions"
+# section): contents: read, pull-requests: write, issues: write, checks: write.
+# Trim the set for a read-only task; never grant `contents: write` or `admin`.
 name: 'dsh-github-bot — DeepSeek Harness GitHub CI'
 description: 'Run dsh headless to review PRs, investigate CI failures, or generate reports, with inline review comments, a status-check gate, and structured JSON/Markdown outputs'
 author: 'PerryLink'
@@ -87,13 +91,13 @@ inputs:
     required: false
     default: '22'
   dsh-version:
-    description: '@deepseek-ai/dsh version to install.'
+    description: '@deepseek-ai/dsh version to install. Pinned to the tested host; pass an explicit version instead of latest.'
     required: false
-    default: 'latest'
+    default: '0.2.3-alpha.4'
   plugin-version:
-    description: 'dsh-github-bot version to install.'
+    description: 'dsh-github-bot version to install. Pinned to this action release; pin an exact version rather than latest.'
     required: false
-    default: 'latest'
+    default: '0.10.1'
   output-dir:
     description: 'Directory for dsh-github-bot-ci-result.json and dsh-github-bot-ci-summary.md.'
     required: false
