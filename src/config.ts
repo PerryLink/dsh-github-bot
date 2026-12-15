@@ -118,6 +118,13 @@ export interface Config {
   apiBaseUrl: string
   /** Whitelist of write actions; everything else is denied before approval. */
   allowedActions: GithubAction[]
+  /**
+   * Allow write actions without a prompt in a `never`-policy,
+   * `danger-full-access` session. Default false: a host policy of `never`
+   * means approval requests are rejected, and this plugin must not reinterpret
+   * that as consent. Prefer `ci.autoApprove` for unattended CI runs.
+   */
+  allowUnattendedFullAccess: boolean
   /** Register the write tools; false publishes only the read surface. */
   enableWriteTools: boolean
   /** Working directory for read-only git inspection; defaults to the process cwd. */
@@ -268,6 +275,9 @@ export const Config: z<Config> = z.object({
   allowedActions: z.array(z.union(CI_ACTION_VALUES))
     .default(['pr.create', 'review.post', 'issue.create', 'issue.comment', 'issue.close', 'pr.merge', 'pr.update', 'ci.run'])
     .description('Write actions this plugin may perform; each still requires approval.'),
+  allowUnattendedFullAccess: z.boolean()
+    .default(false)
+    .description('Allow write actions without a prompt when the session approval policy is never and the sandbox is danger-full-access. Off by default; prefer ci.autoApprove for CI.'),
   enableWriteTools: z.boolean()
     .default(true)
     .description('Register the write tools (pr_create, pr_merge, pr_update, review_post, issue_open, issue_comment, issue_close, and ci_run with ci.enabled). Default true keeps the pre-0.10 behaviour; set false for a read-only tool surface. Registered writes stay approval-gated and bounded by allowedActions.'),

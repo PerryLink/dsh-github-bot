@@ -188,8 +188,16 @@ describe('approval gate (tools/pre-execute)', () => {
     }
   })
 
-  it('allows writes in a danger-full-access session whose approval policy is never', async () => {
+  it('does not bypass the approval policy in a danger-full-access session by default', async () => {
     const services = await loaded()
+    services.approval.policy = 'never'
+    services.sandbox.mode = 'danger-full-access'
+    expect(await decide(services, 'pr_create', { title: 'full access' })).toMatchObject({ kind: 'ask' })
+    expect(await decide(services, 'issue_close', { issueNumber: 3 })).toMatchObject({ kind: 'ask' })
+  })
+
+  it('allows writes in a never-policy full-access session only with explicit opt-in', async () => {
+    const services = await loaded({ allowUnattendedFullAccess: true })
     services.approval.policy = 'never'
     services.sandbox.mode = 'danger-full-access'
     expect(await decide(services, 'pr_create', { title: 'full access' })).toEqual({ kind: 'allow' })

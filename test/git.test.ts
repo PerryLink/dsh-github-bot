@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { repoFromRemoteUrl } from '../src/git.ts'
+import { readGitState, repoFromRemoteUrl } from '../src/git.ts'
 
 describe('repoFromRemoteUrl', () => {
   it('parses github.com origins in https, ssh, and git forms', () => {
@@ -29,5 +29,16 @@ describe('repoFromRemoteUrl', () => {
     expect(repoFromRemoteUrl('not a url')).toBeNull()
     expect(repoFromRemoteUrl('')).toBeNull()
     expect(repoFromRemoteUrl('https://example.com')).toBeNull()
+  })
+})
+
+describe('readGitState error redaction', () => {
+  it('never echoes URL userinfo or token-shaped text from a failing git command', async () => {
+    const state = await readGitState('/tmp', async () => {
+      throw new Error('fatal: Authentication failed for https://x-access-token:ghp_abcdefghijklmnopqrstu@github.com/o/r.git (token ghp_abcdefghijklmnopqrstu)')
+    })
+    expect(state.error).toContain('https://<redacted>@github.com/o/r.git')
+    expect(state.error).not.toContain('x-access-token')
+    expect(state.error).not.toContain('ghp_')
   })
 })

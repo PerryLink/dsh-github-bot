@@ -114,6 +114,13 @@ export interface Config {
     apiBaseUrl: string;
     /** Whitelist of write actions; everything else is denied before approval. */
     allowedActions: GithubAction[];
+    /**
+     * Allow write actions without a prompt in a `never`-policy,
+     * `danger-full-access` session. Default false: a host policy of `never`
+     * means approval requests are rejected, and this plugin must not reinterpret
+     * that as consent. Prefer `ci.autoApprove` for unattended CI runs.
+     */
+    allowUnattendedFullAccess: boolean;
     /** Register the write tools; false publishes only the read surface. */
     enableWriteTools: boolean;
     /** Working directory for read-only git inspection; defaults to the process cwd. */

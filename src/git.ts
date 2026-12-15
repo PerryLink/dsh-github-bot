@@ -128,6 +128,10 @@ function describeError(error: unknown): string {
     if (error.message.includes('not a git repository')) return 'not a git repository'
     if (error.message.includes('ENOENT')) return 'git CLI not available'
     return error.message
+      // Never echo URL userinfo (e.g. an embedded PAT) or token-shaped text in
+      // a command error surfaced to the model.
+      .replace(/([a-z][a-z0-9+.-]*:\/\/)[^/\s@]+@/gi, '$1<redacted>@')
+      .replace(/\b(?:gh[pousr]_[A-Za-z0-9_]{10,}|github_pat_[A-Za-z0-9_]+)\b/g, '<redacted>')
   }
   return 'git read failed'
 }
