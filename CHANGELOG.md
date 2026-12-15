@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.3] - 2026-12-15
+
+### Fixed
+
+- **Release lockfile synced.** `pnpm-lock.yaml` now records the current host peer range for `@deepseek-ai/dsh-client-ui-plugin-manager`, so `pnpm install --frozen-lockfile` succeeds in the publish workflow. The v0.10.2 tag failed at Install before publishing and is superseded by v0.10.3; it contains all 0.10.2 audit fixes plus this lockfile correction.
+- **Action metadata.** `action.yml` defaults `plugin-version` to `0.10.3`, and the five README usage snippets point at `v0.10.3`.
+
+
 ## [0.10.2] - 2026-12-15
 
 ### Fixed

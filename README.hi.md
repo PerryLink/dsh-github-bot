@@ -133,13 +133,13 @@ permissions:
 ```
 
 ```yaml
-- uses: PerryLink/dsh-github-bot@v0.10.2
+- uses: PerryLink/dsh-github-bot@v0.10.3
   with:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
     dsh-version: 0.2.3-alpha.4   # pinned; latest न दें
-    plugin-version: 0.10.2       # pinned; latest न दें
+    plugin-version: 0.10.3       # pinned; latest न दें
 ```
 
 | PAT / GitHub App scope | किसके लिए | टूल |

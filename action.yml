@@ -97,7 +97,7 @@ inputs:
   plugin-version:
     description: 'dsh-github-bot version to install. Pinned to this action release; pin an exact version rather than latest.'
     required: false
-    default: '0.10.2'
+    default: '0.10.3'
   output-dir:
     description: 'Directory for dsh-github-bot-ci-result.json and dsh-github-bot-ci-summary.md.'
     required: false
