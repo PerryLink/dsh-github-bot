@@ -1,5 +1,15 @@
 # Changelog
 
+
+## [0.10.4] - 2026-12-18
+
+### Changed
+
+- **DeepSeek Harness 0.3.0-rc.4 compatibility.** DevDependencies and the Compat workflow/action defaults move from 0.2.3-alpha.4 to 0.3.0-rc.4; React moves to 19.3 (the 0.2.3-alpha.2+ client runtime), cordis/loader/schemastery to 4.2.1/1.2.1/3.20.1, and the six client peers the plugin injects are pinned as devDependencies so typecheck uses one host graph. The 542-line legacy alpha overrides in `pnpm-workspace.yaml` are removed; the lockfile is regenerated. Peer ranges already admitted 0.3.x and are unchanged; `dshWorkshop.compatibility.dshVersions` gains `0.3.0-rc.4`.
+- **Model-review subagent seam follows the 0.3.x flat activation spec.** `startActivation()` now receives `{ provider, label, prompt, parent, signal, delivery }` instead of the nested `request` object, and the default-provider path no longer assumes `subagents.list()` exists (0.3.x `SubagentRuntime` has no provider enumeration; set `modelReviewProvider`, e.g. `spawn`). Legacy 0.2.0 `start` remains a fallback.
+- **Icon wired.** `icon.svg` is now declared as `icon`, exported as `./icon` and packed in `files`, closing the display gap where the manifest icon was neither packed nor referenced.
+- README five-language verification stamps and compatibility rows move to `dsh-v0.3.0-rc.4` (2026-12-18); the action example and defaults pin `dsh-version: 0.3.0-rc.4` / `plugin-version: 0.10.4`; CI/Compat workflows run Node 24 (required by the 0.3.0 host).
+
 ## [0.10.3] - 2026-12-15
 
 ### Fixed

@@ -93,11 +93,11 @@ inputs:
   dsh-version:
     description: '@deepseek-ai/dsh version to install. Pinned to the tested host; pass an explicit version instead of latest.'
     required: false
-    default: '0.2.3-alpha.4'
+    default: '0.3.0-rc.4'
   plugin-version:
     description: 'dsh-github-bot version to install. Pinned to this action release; pin an exact version rather than latest.'
     required: false
-    default: '0.10.3'
+    default: '0.10.4'
   output-dir:
     description: 'Directory for dsh-github-bot-ci-result.json and dsh-github-bot-ci-summary.md.'
     required: false

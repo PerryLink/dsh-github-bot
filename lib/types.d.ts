@@ -11,7 +11,7 @@
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { UserMessage } from '@deepseek-ai/dsh-llm/message';
 import type { JobId, JobSpec } from '@deepseek-ai/dsh-jobs';
-import type { SubagentRun, SubagentStartRequest } from '@deepseek-ai/dsh-subagent';
+import type { SubagentActivation, SubagentRun, SubagentStartRequest } from '@deepseek-ai/dsh-subagent';
 declare module '@deepseek-ai/dsh-jobs' {
     interface JobKindMap {
         /** The plugin's background review-job producer kind (`github-review-N` ids). */
@@ -86,21 +86,28 @@ export type { ApprovalOutcome } from '@deepseek-ai/dsh-user-approval/types';
 /** Host subagent seam subset used by dsh-github-bot's model review: the official
  * run/request faces, with the plugin's minimal agent view as the parent. */
 export interface SubagentsService {
-    list(): string[];
+    /**
+     * Registered provider names for the default choice. Present on pre-0.2.1
+     * hosts only: 0.2.1+/0.3.x `SubagentRuntime` no longer enumerates providers,
+     * so the default path there requires an explicit `modelReviewProvider`.
+     */
+    list?(): string[];
     /** Legacy one-shot seam, still present on 0.2.0 lines. */
     start?(name: string, request: Omit<SubagentStartRequest, 'parent'> & {
         parent: GithubAgent;
     }): Promise<SubagentRun>;
-    /** 0.2.1+ managed activation seam; `start` was removed from the host. */
-    startActivation?(spec: {
+    /**
+     * 0.2.1+/0.3.x managed activation seam; `start` was removed from the host.
+     * The spec is flat (provider/label/prompt/parent/signal/delivery): the
+     * older nested `request` shape is not part of the contract.
+     */
+    startActivation?(spec: Omit<SubagentStartRequest, 'label' | 'signal' | 'parent'> & {
         provider: string;
         label: string;
-        request: Omit<SubagentStartRequest, 'label' | 'signal' | 'parent'> & {
-            parent: GithubAgent;
-        };
+        parent: GithubAgent;
         signal: AbortSignal;
         delivery: 'caller';
-    }): Promise<SubagentRun>;
+    }): Promise<SubagentActivation>;
 }
 declare module '@deepseek-ai/cordis' {
     interface Context {

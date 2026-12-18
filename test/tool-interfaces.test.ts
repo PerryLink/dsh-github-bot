@@ -32,7 +32,7 @@ async function mountRuntime() {
   const ctx = new Context()
   ctx.provide('systemPrompt', { tools: () => () => undefined, section: () => () => undefined } as never)
   await ctx.plugin(ToolRuntime)
-  // 0.2.3-alpha.4 selects a root registry instead of mounting an executor
+  // 0.2.3-alpha.4+ (and the 0.3.x line) selects a root registry instead of mounting an executor
   // plugin; the host's native root is what the real composition uses.
   ctx.tools.setRoot(new NativeToolRegistry())
   ctx.provide('commands', new MockCommands())

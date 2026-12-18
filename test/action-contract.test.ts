@@ -62,7 +62,7 @@ describe('action.yml contract', () => {
       expect(match?.[1], `input "${input}" has no default`).toBeDefined()
       defaults.set(input, match![1]!)
     }
-    expect(defaults.get('dsh-version')).toBe('0.2.3-alpha.4')
+    expect(defaults.get('dsh-version')).toBe('0.3.0-rc.4')
     expect(defaults.get('plugin-version')).toBe(pkg.version)
     expect([...defaults.values()]).not.toContain('latest')
   })

@@ -58,25 +58,28 @@ class MockSubagents implements SubagentsService {
   }
 }
 
-/** 0.2.1+ seam: only `startActivation`, no legacy `start`. */
+/** 0.2.1+ seam: only `startActivation`, no legacy `start`.
+ *  Pass `null` for the 0.3.x shape where `SubagentRuntime` has no `list()`. */
 class MockActivationSubagents implements SubagentsService {
   calls: Array<{ provider: string; label: string; parent: unknown; delivery: string }> = []
+  list?: () => string[]
 
-  list(): string[] {
-    return ['spawn']
+  constructor(names: string[] | null = ['spawn']) {
+    if (names !== null) this.list = () => names
   }
 
   async startActivation(spec: {
     provider: string
     label: string
-    request: { prompt: Array<{ type: 'text'; text: string }>; parent: unknown }
+    prompt: Array<{ type: 'text'; text: string }>
+    parent: unknown
     signal: AbortSignal
     delivery: 'caller'
   }): Promise<{
     result: Promise<{ output: Array<{ type: string; text: string }>; stopReason: string }>
     dispose(): Promise<void>
   }> {
-    this.calls.push({ provider: spec.provider, label: spec.label, parent: spec.request.parent, delivery: spec.delivery })
+    this.calls.push({ provider: spec.provider, label: spec.label, parent: spec.parent, delivery: spec.delivery })
     return {
       result: Promise.resolve({ output: [{ type: 'text', text: 'activated review' }], stopReason: 'completed' }),
       dispose: async () => {},
@@ -238,6 +241,31 @@ describe('model review (subagent seam)', () => {
     expect(done.result).toBe('activated review')
     expect(subagents.calls).toHaveLength(1)
     expect(subagents.calls[0]?.delivery).toBe('caller')
+  })
+
+  it('uses the flat startActivation spec on a 0.3.x host without list()', async () => {
+    const subagents = new MockActivationSubagents(null)
+    const { state } = makeState(FULL_ROUTES, { config: { reviewMode: 'model', modelReviewProvider: 'spawn' }, subagents })
+    const jobs = new MockJobs()
+    const id = startReviewJob(jobs, state, { repo: 'o/r', pr: 7, label: 'review PR #7', owner: new MockAgent() })
+    const done = await jobs.hooks(id).done
+    expect(done.status).toBe('completed')
+    expect(done.result).toBe('activated review')
+    expect(subagents.calls).toHaveLength(1)
+    expect(subagents.calls[0]?.provider).toBe('spawn')
+    expect(subagents.calls[0]?.parent).toBeInstanceOf(MockAgent)
+    expect(subagents.calls[0]?.delivery).toBe('caller')
+  })
+
+  it('asks for modelReviewProvider when a 0.3.x host cannot enumerate providers', async () => {
+    const subagents = new MockActivationSubagents(null)
+    const { state } = makeState(FULL_ROUTES, { config: { reviewMode: 'model' }, subagents })
+    const jobs = new MockJobs()
+    const id = startReviewJob(jobs, state, { repo: 'o/r', pr: 7, label: 'review PR #7', owner: new MockAgent() })
+    const done = await jobs.hooks(id).done
+    expect(done.status).toBe('failed')
+    expect(done.detail).toBe('no subagent provider')
+    expect(done.result).toContain('modelReviewProvider')
   })
 
   it('honors a configured modelReviewProvider', async () => {

@@ -11,7 +11,7 @@
 
 A GitHub integration plugin for DeepSeek Harness: create, review, merge, and search pull requests, read and write issues, plus a CI composite action, a polling review bot, and a status-check gate.
 
-Last verified on DeepSeek Harness `dsh-v0.2.3-alpha.4` (2026-12-09).
+Last verified on DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
 
 [Install](#three-step-setup) · [Configuration](#configuration) · [FAQ](#faq) · [Family](#perrylink-dsh-plugin-family) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -129,13 +129,13 @@ permissions:
 ```
 
 ```yaml
-- uses: PerryLink/dsh-github-bot@v0.10.3
+- uses: PerryLink/dsh-github-bot@v0.10.4
   with:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
-    dsh-version: 0.2.3-alpha.4   # pinned; do not use latest
-    plugin-version: 0.10.3       # pinned; do not use latest
+    dsh-version: 0.3.0-rc.4   # pinned; do not use latest
+    plugin-version: 0.10.4       # pinned; do not use latest
 ```
 
 | PAT / GitHub App scope | Used for | Tools |
@@ -372,7 +372,7 @@ Static evidence: `dsh-plugin-doctor` K10–K13 report `pass` for every check on 
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4` (verified 2026-12-09): `engines.dsh >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`; the P0 compatibility paths have regression tests. |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (verified 2026-12-18): `engines.dsh >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`; the P0 compatibility paths have regression tests. |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | Platforms | All (host plugin; outbound network to GitHub) |
 | Model | Any (static review is deterministic; `reviewMode: "model"` is optional) |

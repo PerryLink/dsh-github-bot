@@ -11,7 +11,7 @@
 
 面向 DeepSeek Harness 的 GitHub 集成插件：创建、审查、合并与搜索 PR，读写 issue，附带 CI 复合动作、轮询式审查机器人与状态检查门禁。
 
-最近一次核验：DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-09）。
+最近一次核验：DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18）。
 
 [安装](#三步上手) · [配置](#配置) · [FAQ](#faq) · [家族](#perrylink-dsh-plugin-family) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
@@ -133,13 +133,13 @@ permissions:
 ```
 
 ```yaml
-- uses: PerryLink/dsh-github-bot@v0.10.3
+- uses: PerryLink/dsh-github-bot@v0.10.4
   with:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
-    dsh-version: 0.2.3-alpha.4   # 固定版本，勿用 latest
-    plugin-version: 0.10.3       # 固定版本，勿用 latest
+    dsh-version: 0.3.0-rc.4   # 固定版本，勿用 latest
+    plugin-version: 0.10.4       # 固定版本，勿用 latest
 ```
 
 | PAT / GitHub App scope | 用途 | 对应工具 |
@@ -372,7 +372,7 @@ token 不是配置字段。`tokenSource: auto` 每次操作按凭证接缝（`GI
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `dsh-v0.2.3-alpha.4`（2026-12-09 验证）：`engines.dsh >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`；P0 兼容路径已有回归测试。 |
+| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4`（2026-12-18 验证）：`engines.dsh >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`；P0 兼容路径已有回归测试。 |
 | Node | `^22.19.0 \|\| >=24.0.0` |
 | 平台 | 全部（host 插件；出站网络访问 GitHub） |
 | 模型 | 任意（静态审查是确定性的；`reviewMode: "model"` 为可选） |
