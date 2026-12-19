@@ -48,6 +48,16 @@ export const inject = ['tools', 'commands', 'jobs', 'approval', 'credentials']
 
 export { Config }
 export type { Config as PluginConfig }
+export {
+  fetchActionLogsSafe,
+  tailFailedJobLogs,
+  buildRestConditionalHeaders,
+  graphqlCacheKey,
+  GraphqlQueryCache,
+  isSecondaryRateLimitResponse,
+} from './actions-logs.ts'
+export type { ActionLogsFetchOptions, ActionLogsFetchResult } from './actions-logs.ts'
+export { formatSuggestionBlock } from './review.ts'
 
 /**
  * Profile entry id owned by this plugin. It no longer names a settings
