@@ -34,6 +34,9 @@ export declare const name = "dsh-github-bot";
 export declare const inject: string[];
 export { Config };
 export type { Config as PluginConfig };
+export { fetchActionLogsSafe, tailFailedJobLogs, buildRestConditionalHeaders, graphqlCacheKey, GraphqlQueryCache, isSecondaryRateLimitResponse, } from './actions-logs.js';
+export type { ActionLogsFetchOptions, ActionLogsFetchResult } from './actions-logs.js';
+export { formatSuggestionBlock } from './review.js';
 /**
  * Profile entry id owned by this plugin. It no longer names a settings
  * namespace: since 0.1.7-alpha.1 the host has no

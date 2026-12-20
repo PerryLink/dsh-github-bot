@@ -60,4 +60,9 @@ export declare function analyzeDiff(diff: string, maxChars: number, options?: An
 export declare function sanitizeFileName(file: string): string;
 /** Markdown comment body grouped by file, ready for a PR issue comment. */
 export declare function formatPostBody(findings: readonly Finding[], truncated: boolean): string;
+/**
+ * Format a GitHub PR inline Suggestion Block (` ```suggestion `). Automatically
+ * chooses a longer fence if the replacement code itself contains triple backticks.
+ */
+export declare function formatSuggestionBlock(replacement: string, comment?: string): string;
 //# sourceMappingURL=review.d.ts.map
