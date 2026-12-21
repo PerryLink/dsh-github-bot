@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GitHub 协作助手",
+    "description": "面向 DeepSeek Harness 的 GitHub PR、审查、Issue 与 CI 集成插件：所有写操作经人类审批、Token 逐操作解析，内置确定性审查引擎与 CI 门禁。",
+    "detail": "README.md"
+  }
+}

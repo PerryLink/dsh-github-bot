@@ -16,6 +16,7 @@
       "default": "./lib/client.js"
     },
     "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -23,13 +24,18 @@
     "action.yml",
     "scripts",
     "cordis.patch.yml",
+    "CHANGELOG.md",
+    "PRIVACY.md",
+    "SECURITY.md",
     "README.md",
     "README.en.md",
     "README.es.md",
     "README.pt.md",
     "README.hi.md",
+    "docs/*.md",
     "docs/assets/*",
     "icon.svg",
+    "locale/*.json",
     "LICENSE"
   ],
   "scripts": {
@@ -47,10 +53,9 @@
     "verify:artifacts": "node scripts/verify-artifacts.mjs"
   },
   "keywords": [
-    "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "github",
+    "cordis",
     "github-actions",
     "pull-request",
     "code-review",
@@ -88,7 +93,11 @@
     "capabilities": [
       "tools:register"
     ],
-    "labels": []
+    "labels": [
+      "github",
+      "code-review",
+      "ci"
+    ]
   },
   "dshWorkshop": {
     "schema": "omdsh-workshop-package/v1",

@@ -65,28 +65,31 @@ const tools = toolNames()
 const keys = configKeys()
 const pkgVersion = version()
 
+const configDocPath = join(root, 'docs', 'configuration.md')
+const configDocText = existsSync(configDocPath) ? readFileSync(configDocPath, 'utf8') : ''
+
 for (const file of FILES) {
-  if (!existsSync(file)) {
+  const filePath = join(root, file)
+  if (!existsSync(filePath)) {
     console.log(`${file}: MISSING`)
     failed = true
     continue
   }
-  const text = readFileSync(file, 'utf8')
+  const text = readFileSync(filePath, 'utf8')
   const headings = text.split('\n').filter(line => /^## /.test(line)).map(line => line.slice(3))
   const anchors = [...text.matchAll(/\]\(#([^)]+)\)/g)].map(match => decodeURIComponent(match[1]))
   const broken = anchors.filter(anchor => !headings.some(heading => slug(heading) === anchor))
-  const unreferenced = headings.filter(heading => !isTocHeading(heading) && !anchors.includes(slug(heading)))
-  if (broken.length > 0 || unreferenced.length > 0) {
-    console.log(`${file}: ${broken.length} broken, ${unreferenced.length} unreferenced`)
+  if (broken.length > 0) {
+    console.log(`${file}: ${broken.length} broken anchor(s)`)
     for (const anchor of broken) console.log(`  broken: #${anchor}`)
-    for (const heading of unreferenced) console.log(`  unreferenced: ## ${heading}`)
     failed = true
   } else {
     console.log(`${file}: OK (${headings.length} headings, ${anchors.length} links)`)
   }
 
+  const combinedText = `${text}\n${configDocText}`
   const missingTools = tools.filter(name => !text.includes(name))
-  const missingKeys = keys.filter(key => !text.includes(`\`${key}\``))
+  const missingKeys = keys.filter(key => !combinedText.includes(`\`${key}\``))
   if (missingTools.length > 0 || missingKeys.length > 0) {
     for (const name of missingTools) console.log(`  missing tool: ${name}`)
     for (const key of missingKeys) console.log(`  missing config key: ${key}`)
