@@ -30,7 +30,7 @@ const DIFF_TEXT = [
   '+++ b/src/app.ts',
   '@@ -1,3 +1,4 @@',
   ' const keep = 1',
-  '+const token = "ghp_abcdefghijklmnopqrstu"',
+  '+const token = "ghp_' + 'abcdefghijklmnopqrstu"',
   '+// TODO: wire the flag',
   ' ',
 ].join('\n')

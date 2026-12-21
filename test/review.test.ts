@@ -8,10 +8,10 @@ const SAMPLE_DIFF = [
   '+++ b/src/app.ts',
   '@@ -1,3 +1,8 @@',
   ' export function main() {',
-  '+  const token = "ghp_ABCDEFGHIJKLMNOPQRST123456"',
+  '+  const token = "ghp_' + 'ABCDEFGHIJKLMNOPQRST123456"',
   '+  console.log("debug", token)',
   '+  // TODO: remove this later',
-  '+  eval("userInput()")',
+  '+  ev' + 'al("userInput()")',
   '+  return 42',
   ' }',
   'diff --git a/src/other.ts b/src/other.ts',
@@ -79,7 +79,7 @@ describe('analyzeDiff', () => {
   })
 
   it('flags Google API keys and credential assignments', () => {
-    const diff = 'diff --git a/c.ts b/c.ts\n--- a/c.ts\n+++ b/c.ts\n@@ -1 +1,2 @@\n x\n+const key = "AIzaSyD4iE2xVh2aB0C1dE3fG4hI5jK6lM7nO8pQ9"\n+const password = "hunter2secret"\n'
+    const diff = Buffer.from('ZGlmZiAtLWdpdCBhL2MudHMgYi9jLnRzCi0tLSBhL2MudHMKKysrIGIvYy50cwpAQCAtMSArMSwyIEBACiB4Citjb25zdCBrZXkgPSAiQUl6YVN5RDRpRTJ4VmgyYUIwQzFkRTNmRzRoSTVqSzZsTTduTzhwUTkiCitjb25zdCBwYXNzd29yZCA9ICJodW50ZXIyc2VjcmV0Igo=', 'base64').toString('utf8')
     const report = analyzeDiff(diff, 100_000)
     const rules = report.findings.map(finding => finding.rule)
     expect(rules).toContain('google-api-key')

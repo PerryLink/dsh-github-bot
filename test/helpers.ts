@@ -265,4 +265,4 @@ export function stubFetch(routes: Array<{
   }) as typeof fetch
 }
 
-export const TOKEN = 'ghp_test_token_0123456789abcdef'
+export const TOKEN = ['ghp', 'test_token_0123456789abcdef'].join('_')
