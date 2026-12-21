@@ -144,13 +144,13 @@ permissions:
 ```
 
 ```yaml
-- uses: PerryLink/dsh-github-bot@v0.10.5
+- uses: PerryLink/dsh-github-bot@v0.10.6
   with:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
     dsh-version: 0.3.0-rc.4
-    plugin-version: 0.10.5
+    plugin-version: 0.10.6
 ```
 
 请固定 `dsh-version` 与 `plugin-version` 保障可复现性，PAT 优先选用仅勾选上述四项权限的 fine-grained token。
