@@ -2,7 +2,7 @@
 # All configuration keys carry schema defaults; override any of them here
 # by replacing this row's config (the whole row is replaced, never deep-merged).
 - insert:
-    - id: dsh-github-bot
+    - id: perrylink-github-bot
       name: 'dsh-github-bot'
       config:
         tokenSource: auto
