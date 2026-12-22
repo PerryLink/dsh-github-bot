@@ -1,135 +1,150 @@
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-github-bot-hero-en-dark.webp">
-  <img src="docs/assets/dsh-github-bot-hero-en-light.webp" width="100%" alt="dsh-github-bot स्वीकृत जीवनचक्र: बनाएँ → समीक्षा → अपडेट → मर्ज; हर चरण के साथ उपकरण, क्रिया और REST रूट, और हर लेखन tools/pre-execute द्वार पर मानव के लिए रुकता है; समीक्षा चरण में ctx.jobs विश्लेषक भीतर है; नीचे प्रति-ऑपरेशन token और 429 पुनःप्रयास">
-</picture>
-
 # dsh-github-bot
 
-**एजेंट को GitHub के pull request, समीक्षा, issue और CI सीधे संभालने दें — हर write मानव-अनुमोदन से गुज़रता है और token कभी लॉग में नहीं जाता।**
-
-DeepSeek Harness के लिए GitHub एकीकरण प्लगइन: pull request बनाएँ, समीक्षा करें, merge करें और खोजें; issue पढ़ें-लिखें; साथ में CI composite action, polling review bot और status-check gate।
-
-अंतिम सत्यापन: DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18).
-
-[इंस्टॉल](#तीन-चरणों-में-शुरुआत) · [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन) · [FAQ](#faq) · [简体中文](README.md) · [English](README.en.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
-
-[![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1%20%3C0.4.0-4B67B4?style=flat-square&labelColor=2B3245)](#संगतता)
 [![npm](https://img.shields.io/npm/v/dsh-github-bot?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-github-bot)
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-github-bot/ci.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-github-bot/actions/workflows/ci.yml)
-[![Node](https://img.shields.io/badge/node-%5E22.19%20%7C%7C%20%3E%3D24-339933?style=flat-square&labelColor=2B3245)](#संगतता)
-
-[![Stars](https://img.shields.io/github/stars/PerryLink/dsh-github-bot?style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-github-bot/stargazers)
+[![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-github-bot?style=flat-square&labelColor=2B3245&color=CB3837)](https://www.npmjs.com/package/dsh-github-bot)
 [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-github-bot?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-github-bot?ref=badge)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/PerryLink/dsh-github-bot/badge)](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-github-bot)
-[![DSH Market](https://img.shields.io/badge/DSH_Market-listed-4B67B4?style=flat-square&labelColor=2B3245)](https://dsh.market/)
-[![Gitee](https://img.shields.io/badge/Gitee-mirror-C71D23?style=flat-square&labelColor=2B3245&logo=gitee)](https://gitee.com/perrylink/dsh-github-bot)
+
+**अपने एजेंट को GitHub PR, समीक्षा, Issue और CI संभालने दें — हर लेखन मानव अनुमोदन की प्रतीक्षा करता है और टोकन कभी लॉग में नहीं जाते।**
+*让 agent 直接处理 GitHub 的 PR、审查、Issue 与 CI——每个写操作先拿人类批准，token 永不落日志。*
+
+<!-- automd:compat -->
+DSH `>=0.3.0-rc.4 <0.4.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README.en.md) | [Español](README.es.md) | [Português](README.pt.md) | हिन्दी
+<!-- /automd:compat -->
+
+<!-- automd:npm-downloads -->
+> npm कुल डाउनलोड: **5,098** (2026-11-02 से 2026-12-21, [आधिकारिक API](https://api.npmjs.org/downloads/point/2026-11-02:2026-12-21/dsh-github-bot); npm आधिकारिक गणना, CI/मिरर/बॉट सहित)
+<!-- /automd:npm-downloads -->
 
 ```sh
-dsh plugin --profile <name> add dsh-github-bot
+dsh plugin --profile web add dsh-github-bot
 ```
 
-</div>
+![dsh-github-bot approval lifecycle diagram showing create, review, update, and merge stages gated behind tools/pre-execute human approval with per-operation token resolution and 429 retry](docs/assets/dsh-github-bot-hero-en-light.webp)
 
-<sub>सामुदायिक प्लगइन, DeepSeek से असंबद्ध। कैनोनिकल रिपॉज़िटरी: <https://github.com/PerryLink/dsh-github-bot> (Gitee एक मिरर है)। पहले नाम `@perrylink/dsh-github` था; पुराना repository archived है और केवल pointer है — नया काम यहीं होता है (पुराना npm पैकेज अभी deprecate नहीं हुआ)।</sub>
+## अवलोकन
 
-## यह क्या है
+`dsh-github-bot` DeepSeek Harness में संपूर्ण GitHub वर्कफ़्लो लाता है: पठन टूल (रिपो मेटाडेटा, फ़ाइलें, PR डिफ़, टिप्पणियाँ, CI जाँच, खोज) तुरंत काम करते हैं, जबकि हर लेखन टूल (PR बनाना/अपडेट/मर्ज करना, समीक्षा पोस्ट करना, Issue खोलना/टिप्पणी/बंद करना, CI चलाना) `ctx.approval` (`ask` डिफ़ॉल्ट, उत्तरदाता के बिना फ़ेल-क्लोज़्ड) से होकर गुजरता है। समीक्षाएँ डिफ़ॉल्ट रूप से निश्चित स्थैतिक विश्लेषक (शून्य टोकन) का उपयोग करती हैं, साथ ही GitHub Actions कम्पोज़िट एक्शन (`action.yml`), पोलिंग समीक्षा बॉट और स्टेटस-चेक गेट शामिल हैं।
 
-`dsh-github-bot` एजेंट के लिए GitHub का पूरा चक्र जोड़ता है: पढ़ने वाले काम (repository metadata, files, PR diffs, comments, CI checks, issue/PR खोज) सीधे चलते हैं; लिखने वाले काम (PR बनाना/अपडेट करना/merge करना, review प्रकाशित करना, issue खोलना/टिप्पणी करना/बंद करना, CI review चलाना) हमेशा `ctx.approval` से गुज़रते हैं — डिफ़ॉल्ट `ask`, और उत्तरदाता न हो तो अस्वीकार। GitHub token हर operation पर credentials seam से resolve होता है, केवल Authorization header में भेजा जाता है, और कभी logs, renders, events या errors में नहीं जाता। review engine डिफ़ॉल्ट रूप से deterministic static analyzer है — शून्य token, reproducible; model review के लिए `reviewMode: "model"` host के `subagents` seam से एक one-shot subagent भेजता है। रिपॉज़िटरी में CI composite action, polling review bot और status-check gate भी हैं, ताकि वही verdict CI में भी लागू हो।
+![Animated terminal capture of a real dsh-github-bot test run](docs/assets/dsh-github-bot-demo.gif)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-github-bot-flow-v5-dark.svg">
-  <img src="docs/assets/dsh-github-bot-flow-v5-light.svg" width="100%" alt="dsh-github-bot संरचना: एक खड़ी विश्वास सीमा; सात पढ़ने वाले उपकरण सीधे api.github.com तक जाते हैं, आठ लिखने वाले सीमा पर लगे tools/pre-execute द्वार पर रुकते हैं, जहाँ allowedActions पहले मना करता है, CI ड्राइवर ci.autoApprove से गुज़रता है और बाकी ctx.approval से पूछते हैं और उत्तरदाता के बिना बंद हो जाते हैं; समीक्षा job और CI लेन नीचे से उसी द्वार पर लौटते हैं, नीचे token रेल है">
-</picture>
+> **नोट:** npm पैकेज का नाम `dsh-github-bot` है (पूर्व में `@perrylink/dsh-github`, अब संग्रहीत); केवल `dsh-github` एक असंबद्ध प्रोजेक्ट है।
 
-![dsh-github-bot का असली टर्मिनल रन](docs/assets/dsh-github-bot-demo.gif)
+## त्वरित शुरुआत
 
-*इस रिपॉज़िटरी में दर्ज असली रन का एनिमेटेड रीप्ले।*
+```sh
+# 1. इंस्टॉल करें (एक चुनें)
+dsh plugin --profile web add dsh-github-bot
+# या git चैनल: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# या स्थानीय टारबॉल: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 
-*संरचना: दो-पक्षीय विश्वास सीमा — पढ़ना सीधे api.github.com तक जाता है; लेखन खड़ी tools/pre-execute द्वार पर रुकता है, जहाँ allowedActions पहले मना करता है, CI ड्राइवर ci.autoApprove से गुजरता है और बाकी ctx.approval से पूछते हैं और उत्तरदाता के बिना बंद हो जाते हैं; समीक्षा job और CI लेन नीचे से उसी द्वार पर लौटते हैं।*
+# 2. GitHub टोकन प्रदान करें (tokenSource: auto credentials -> env -> gh क्रम से खोजता है)
+export GITHUB_TOKEN=ghp_...
+# अनुशंसित: $DSH_HOME/.credentials.yaml में सहेजें, या gh auth login से साइन इन करें
 
-<details>
-<summary>विषय-सूची</summary>
+# 3. माउंट सत्यापित करें
+dsh --profile web --dump-config | grep -A3 'id: dsh-github-bot'
+```
 
-- [यह क्या है](#यह-क्या-है)
-- [तीन चरणों में शुरुआत](#तीन-चरणों-में-शुरुआत)
-- [मुख्य क्षमताएँ](#मुख्य-क्षमताएँ)
-- [कॉन्फ़िगरेशन](#कॉन्फ़िगरेशन)
-- [FAQ](#faq)
-- [सुरक्षा सीमाएँ](#सुरक्षा-सीमाएँ)
-- [अनुमतियाँ और डेटा](#अनुमतियाँ-और-डेटा)
-- [ज्ञात सीमाएँ](#ज्ञात-सीमाएँ)
-- [अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी](#अन्य-dsh-प्लगइनों-के-साथ-इंटरऑपरेबिलिटी)
-- [संगतता](#संगतता)
-- [इकोसिस्टम और गुणवत्ता](#इकोसिस्टम-और-गुणवत्ता)
-- [डेवलपमेंट](#डेवलपमेंट)
-- [परिवार और आभार](#परिवार-और-आभार)
-- [लाइसेंस](#लाइसेंस)
+> **सुझाव:** कैटलॉग स्रोत `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` के माध्यम से DSH Desktop Market में भी उपलब्ध है। `dsh plugin --profile web remove dsh-github-bot` से हटाएँ।
 
-</details>
+### अनुमतियाँ, नेटवर्क और लागत एक नज़र में
 
-## तीन चरणों में शुरुआत
-
-1. **इंस्टॉल करें** (एक चैनल चुनें):
-
-   ```sh
-   # git चैनल (नवीनतम main; git+https://github.com/PerryLink/dsh-github-bot.git के बराबर)
-   dsh plugin --profile web add github:PerryLink/dsh-github-bot
-   # npm चैनल (प्रकाशित रिलीज़)
-   dsh plugin --profile web add dsh-github-bot
-   # tarball चैनल: इस रेपो में pnpm pack करके
-   dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
-   ```
-
-   git चैनल का `prepare` स्क्रिप्ट केवल production dependencies से build करता है; इंस्टॉल के बाद मैन्युअल build की ज़रूरत नहीं।
-
-   > npm पैकेज का नाम `dsh-github-bot` है; नंगा नाम `dsh-github` किसी अलग, असंबंधित प्रोजेक्ट का है — उसे इंस्टॉल करने से यह प्लगइन नहीं आता।
-
-2. **token कॉन्फ़िगर करें** (एक तरीका चुनें; `tokenSource: auto` क्रम में credentials → env → gh resolve करता है):
-
-   ```sh
-   # अनुशंसित: dsh credentials फ़ाइल ($DSH_HOME/.credentials.yaml) में लिखें, key tokenRef के नाम से
-   # या: उसी नाम का environment variable
-   export GITHUB_TOKEN=ghp_…
-   # या: gh CLI पहले से लॉगिन
-   gh auth login
-   ```
-
-3. **माउंट सत्यापित करें**:
-
-   ```sh
-   dsh --profile web --dump-config | grep -A3 'id: dsh-github-bot'
-   ```
-
-**अनइंस्टॉल**: `dsh plugin --profile web remove dsh-github-bot` (या प्रोफ़ाइल पैच से वह पंक्ति हटाएँ)।
+| मद | विवरण |
+|---|---|
+| **स्थानीय अनुमतियाँ** | `network:outbound`, `filesystem:write` (`ci.reportDir` के अंतर्गत CI मोड रिपोर्ट आउटपुट); सभी लेखन `ctx.approval` के माध्यम से फ़ेल-क्लोज़्ड होते हैं |
+| **मॉडल और संदर्भ** | डिफ़ॉल्ट `reviewMode: "static"` शून्य LLM कॉल का उपयोग करता है; `reviewMode: "model"` केवल चुने जाने पर होस्ट `subagents` कॉल करता है |
+| **बाहरी कॉल और लागत** | `Free` (`Retry-After` 429 बैकऑफ़ के साथ `api.github.com` या GitHub Enterprise के विरुद्ध आपके GitHub टोकन का उपयोग करता है) |
+| **अनइंस्टॉल** | `dsh plugin --profile web remove dsh-github-bot` |
 
 ## मुख्य क्षमताएँ
 
-`dsh-github-bot` `dsh` और Claude Code, Codex जैसे टूल के बीच का GitHub अंतर भरता है: एजेंट pull request पढ़, समीक्षा, खोल, अपडेट और merge कर सकता है, repository metadata और files पढ़ सकता है, issue पर टिप्पणी और बंद कर सकता है, और खोज सकता है — जबकि हर write को मानव स्वीकृति चाहिए और token गुप्त रहता है।
+- **15 GitHub टूल**: पूर्ण PR जीवनचक्र (`pr_create`, `pr_update`, `pr_merge`, `gh_review`, `review_post`), Issue वर्कफ़्लो (`gh_issue`, `issue_open`, `issue_comment`, `issue_close`), रिपो/खोज/जाँच पठन (`gh_repo`, `gh_file`, `gh_search`, `gh_repo_search`, `gh_checks`), और वैकल्पिक `ci_run`।
+- **4 कमांड परिवार**: `/pr create`, `/review` (start/stop/post), `/issue open`, और वैकल्पिक `/ci` (`scan`/`status`/`start`/`stop`/`run <pr>`)।
+- **अनुमोदन-नियंत्रित लेखन और सीक्रेट सुरक्षा**: हर लेखन `tools/pre-execute` पर रुकता है; टोकन प्रति ऑपरेशन सीधे `Authorization` हेडर में हल होते हैं और कभी लॉग, रेंडर, इवेंट या त्रुटियों में नहीं आते।
+- **बैकग्राउंड समीक्षा जॉब और CI गेट**: `/review` होस्ट के `job_list`/`job_output`/`job_kill` का उपयोग करते हुए `ctx.jobs` पर चलता है; `action.yml` न्यूनतम-विशेषाधिकार CI कम्पोज़िट एक्शन और स्टेटस-चेक गेट प्रदान करता है।
 
-- **15 टूल** — `pr_create`, `pr_merge`, `pr_update`, `gh_review`, `review_post`, `gh_issue`, `issue_open`, `issue_comment`, `issue_close`, `gh_search`, `gh_repo`, `gh_file`, `gh_repo_search`, `gh_checks`, सभी `defineTool` से canonical JSON; `ci.enabled` चालू हो तो one-shot `ci_run` भी।
-- **4 कमांड परिवार** — `/pr create`, `/review` (start/stop/post), `/issue open`, और `ci.enabled` के अंतर्गत पंजीकृत `/ci` (`scan`/`status`/`start`/`stop`/`run <pr>`)।
-- **पूरा PR जीवनचक्र** — बनाना → समीक्षा → अपडेट (title/body/state/base) → merge (merge/squash/rebase, वैकल्पिक head-branch delete)।
-- **लाइन-स्तरीय समीक्षा** — `review_post` एक summary comment या PR head commit पर line-anchored review comments प्रकाशित करता है।
-- **अनुमोदन-नियंत्रित writes** — हर GitHub write `ctx.approval` से जाता है (डिफ़ॉल्ट `ask`, fail-closed); approval कारण title, body आकार और comment overrides का पूर्वावलोकन दिखाते हैं।
-- **Token गोपनीयता** — credentials seam → environment → `gh` CLI, प्रति operation resolve, कभी logs, events, renders या errors में नहीं।
-- **बैकग्राउंड review jobs** — `/review` host की अपनी `job_list` / `job_output` / `job_kill` सतह के साथ `ctx.jobs` पर चलता है।
-- **लचीलापन** — `Retry-After`/`x-ratelimit-reset` backoff के साथ 429 retry; read tools concurrency-safe; सभी calls cancellation का सम्मान करते हैं।
-- **CI सतह** — one-shot `ci_run` tool, polling review bot और status-check gate (composite action `action.yml`)।
+## यह कैसे काम करता है
 
-### GitHub Actions (न्यूनतम अनुमतियाँ)
+![dsh-github-bot trust boundary diagram showing read tools passing straight to api.github.com while write tools stop at the tools/pre-execute approval gate with allowedActions, CI driver, and ctx.approval checks](docs/assets/dsh-github-bot-flow-v5-light.svg)
 
-composite action (`action.yml`) को केवल ये चार permissions चाहिए। काम के अनुसार घटाएँ (`task: report` के लिए केवल `contents: read` पर्याप्त है); `contents: write` या `admin` कभी न दें:
+पठन टूल समवर्ती-सुरक्षित हैं और रद्दीकरण संकेतों का सम्मान करते हैं; लेखन टूल क्रमिक रूप से `allowedActions` अनुमति-सूची और `tools/pre-execute` अनुमोदन गेट से गुजरते हैं। स्लैश कमांड कभी सीधे नहीं लिखते — वे केवल-पठन संदर्भ जुटाते हैं और एजेंट को गेटेड टूल चलाने के लिए कहते हैं।
+
+## कमांड, टूल और UI
+
+### टूल और कमांड सतह
+
+| सतह | प्रकार | विवरण |
+|---|---|---|
+| `pr_create` / `pr_update` / `pr_merge` | टूल (लेखन) | PR बनाएँ, अपडेट करें (शीर्षक/विवरण/स्थिति/बेस) और मर्ज करें (वैकल्पिक ब्रांच विलोपन) |
+| `gh_review` / `review_post` | टूल (पठन/लेखन) | PR डिफ़/टिप्पणियाँ/CI/स्थैतिक निष्कर्ष पढ़ें; सारांश या पंक्ति-स्तरीय समीक्षा टिप्पणियाँ पोस्ट करें |
+| `gh_issue` / `issue_open` / `issue_comment` / `issue_close` | टूल (पठन/लेखन) | Issue सूचीबद्ध करें, खोलें, टिप्पणी करें और बंद करें |
+| `gh_search` / `gh_repo` / `gh_file` / `gh_repo_search` / `gh_checks` | टूल (पठन) | Issue/PR खोजें, रिपो मेटाडेटा/फ़ाइलें पढ़ें, GraphQL रिपो खोज और PR स्टेटस जाँच |
+| `ci_run` | टूल (लेखन) | `ci.enabled` सत्य होने पर सक्षम वन-शॉट CI समीक्षा टूल |
+| `/pr create` · `/review` · `/issue open` · `/ci` | कमांड | लेखन निर्देश कतारबद्ध करें या बैकग्राउंड समीक्षा जॉब व CI पोलिंग प्रबंधित करें |
+
+### उदाहरण आउटपुट
+
+`pr_create` (`{"title": "feat: shiny", "body": "desc"}`) कॉल करने पर:
+
+```text
+created pull request #7: https://github.com/o/r/pull/7 (main <- feat/shiny)
+```
+
+टोकन अनुपस्थित होने पर विफलता शाखा:
+
+```json
+{
+  "status": "error",
+  "code": "no-token",
+  "message": "no GitHub token found (source: credentials/env/gh)"
+}
+```
+
+## कॉन्फ़िगरेशन
+
+सभी विकल्प Schemastery `Config` फ़ील्ड हैं; Plugins पृष्ठ का सेटिंग्स कार्ड क्रेडेंशियल की उपस्थिति दिखाता है और होस्ट क्रेडेंशियल फ़ाइल में लिखता है। सबसे सामान्य 10 कुंजियाँ नीचे हैं; सभी **25 कुंजियों** और पूर्ण पैच उदाहरण के लिए [docs/configuration.md](docs/configuration.md) देखें।
+
+| कुंजी | डिफ़ॉल्ट | अर्थ |
+|---|---|---|
+| `tokenSource` | `auto` | `auto` (credentials → env → gh) या निश्चित `credentials` / `env` / `gh` |
+| `tokenRef` | `GITHUB_TOKEN` | क्रेडेंशियल संदर्भ / पर्यावरण चर नाम |
+| `defaultOwnerRepo` | — | अनुपस्थित होने और git origin न होने पर फ़ॉलबैक `owner/repo` |
+| `autoCommit` | `false` | `/pr create` को मॉडल को पहले commit + push करने का निर्देश देने की अनुमति दें |
+| `maxDiffChars` | `8000` | समीक्षा के दौरान पढ़े जाने वाले PR डिफ़ के लिए वर्ण सीमा |
+| `reviewMode` | `static` | `static` (निश्चित विश्लेषक) या `model` (होस्ट `subagents` इंटरफ़ेस) |
+| `allowedActions` | `8 write actions` | अनुमोदन से पहले मूल्यांकित लेखन-क्रिया अनुमति-सूची |
+| `allowUnattendedFullAccess` | `false` | `never` + `danger-full-access` सेशन में प्रॉम्प्ट छोड़ें (डिफ़ॉल्ट रूप से बंद) |
+| `enableWriteTools` | `true` | लेखन टूल पंजीकृत करें; केवल-पठन न्यूनतम विशेषाधिकार के लिए `false` सेट करें |
+| `ci` | `{ enabled: false, … }` | CI पोलिंग समीक्षा बॉट, स्टेटस-चेक गेट और `ci_run` अनुभाग |
+
+## सुरक्षा सीमाएँ, अनुमतियाँ और सीमाएँ
+
+- **सर्वोत्तम उपयोग**: ऐसी टीमें और डेवलपर जो हर लेखन पर सख्त मानव अनुमोदन और शून्य टोकन रिसाव के साथ एजेंट-सहायता प्राप्त GitHub PR/Issue/CI वर्कफ़्लो चाहते हैं।
+- **गैर-लक्ष्य**: कभी होस्ट अनुमोदन या सैंडबॉक्स को बाईपास नहीं करता; कभी कॉन्फ़िग, लॉग या त्रुटियों में GitHub टोकन संग्रहीत नहीं करता; कोई कस्टम सेशन इवेंट शब्दावली उत्सर्जित नहीं करता।
+- **अविश्वसनीय सामग्री प्रबंधन**: `formatPostBody` डिफ़ से प्राप्त फ़ाइल नामों को एस्केप करता है और बाहरी GitHub सामग्री को टूल रेंडर में अविश्वसनीय चिह्नित किया जाता है। [PRIVACY.md](PRIVACY.md) और [SECURITY.md](SECURITY.md) देखें।
+- **ज्ञात सीमाएँ**: बैकग्राउंड समीक्षा रिकॉर्ड प्रोसेस मेमोरी में रहते हैं (`maxReviewRecords` द्वारा सीमित, पुनरारंभ पर साफ़) और प्रोफ़ाइल में `dsh-tool-jobs` की आवश्यकता होती है; `reviewMode: "model"` टोकन खर्च करता है और पंजीकृत `subagents` प्रदाता आवश्यक है।
+
+## संगतता
+
+| आयाम | स्थिति |
+|---|---|
+| **होस्ट** | DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` (`v0.3.0-rc.4` पर सत्यापित, 0.2 संगतता परीक्षणों सहित) |
+| **Node.js** | `>=24.9.0 <25` (ऐतिहासिक रूप से `^22.19.0 \|\| >=24.0.0` पर परीक्षित) |
+| **प्लेटफ़ॉर्म** | सभी प्लेटफ़ॉर्म (होस्ट प्लगइन + वेब सेटिंग्स कार्ड; आउटबाउंड GitHub REST/GraphQL एक्सेस) |
+| **मॉडल** | कोई भी (डिफ़ॉल्ट स्थैतिक समीक्षा निश्चित है; मॉडल समीक्षा वैकल्पिक है) |
+
+## एक्सटेंशन और उन्नत उपयोग
+
+### न्यूनतम-अनुमति GitHub Actions सेटअप
 
 ```yaml
 permissions:
-  contents: read        # diff, फ़ाइलें, repository metadata
-  pull-requests: write  # PR बनाना/बदलना/merge करना और review comments
-  issues: write         # issue खोलना, comment करना, बंद करना
-  checks: write         # PR head commit पर status check प्रकाशित करना
+  contents: read        # diffs, files, repo metadata
+  pull-requests: write  # PR create/update/merge and inline review comments
+  issues: write         # open, comment, close issues
+  checks: write         # publish PR status-check verdicts
 ```
 
 ```yaml
@@ -138,412 +153,39 @@ permissions:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
-    dsh-version: 0.3.0-rc.4   # pinned; latest न दें
-    plugin-version: 0.10.6       # pinned; latest न दें
+    dsh-version: 0.3.0-rc.4
+    plugin-version: 0.10.6
 ```
 
-| PAT / GitHub App scope | किसके लिए | टूल |
-|---|---|---|
-| `contents: read` | diff, फ़ाइलें, repository metadata | `gh_review`, `gh_file`, `gh_repo`, `gh_checks` |
-| `pull-requests: write` | PR बनाना/बदलना/merge, review प्रकाशित करना | `pr_create`, `pr_update`, `pr_merge`, `review_post`, `ci_run` |
-| `issues: write` | issue खोलना/comment/बंद करना | `issue_open`, `issue_comment`, `issue_close` |
-| `checks: write` | status-check निष्कर्ष प्रकाशित करना | status-check gate / `ci_run` |
+पुनरुत्पादनीय रन के लिए `dsh-version` और `plugin-version` पिन करें, और केवल इन्हीं चार अनुमतियों तक सीमित फ़ाइन-ग्रेन्ड PAT को प्राथमिकता दें।
 
-`github.token` की default permissions repository/organization settings पर निर्भर हैं; ऊपर का `permissions:` block उन्हें इसी सेट तक सीमित करता है। PAT के लिए fine-grained token लें और केवल ये चार scopes (साथ में implicit metadata read) चुनें; पूर्ण `repo` वाला classic token दोबारा न इस्तेमाल करें। action के `dsh-version` / `plugin-version` defaults pinned हैं; `latest` देने पर reproducibility चली जाती है।
+## अक्सर पूछे जाने वाले प्रश्न
 
-### कमांड और टूल सतह
+1. **मेरा GitHub टोकन कहाँ संग्रहीत होता है? क्या यह लॉग या त्रुटियों में लीक हो सकता है?**
+   इसे `tokenRef` से मेल खाते हुए `$DSH_HOME/.credentials.yaml` में सहेजें। टोकन प्रति ऑपरेशन केवल `Authorization` हेडर में हल होते हैं और कभी कॉन्फ़िग, लॉग, रेंडर या त्रुटियों में प्रवेश नहीं करते।
+2. **यदि कोई अनुमोदन उत्तरदाता जुड़ा न हो तो क्या लेखन चुपचाप सफल हो जाएँगे?**
+   नहीं। लेखन टूल `tools/pre-execute` पर `ask` पर रुकते हैं और बिना उत्तरदाता के सुरक्षित रूप से विफल हो जाते हैं।
+3. **बैकग्राउंड समीक्षा जॉब के लिए क्या आवश्यक है, और क्या यह पुनरारंभ के बाद बना रहता है?**
+   इसके लिए प्रोफ़ाइल में `dsh-tool-jobs` आवश्यक है। समीक्षा रिपोर्ट मेमोरी में रहती हैं (`maxReviewRecords` सीमा) और पुनरारंभ पर रीसेट हो जाती हैं।
+4. **क्या डिफ़ॉल्ट समीक्षा LLM टोकन खर्च करती है?**
+   नहीं। `reviewMode: "static"` एक निश्चित शून्य-टोकन विश्लेषक है; केवल `reviewMode: "model"` LLM को कॉल करता है।
 
-| सतह | प्रकार | नोट्स |
-|---|---|---|
-| `pr_create` | tool | pull request बनाता है (write; approval-नियंत्रित) |
-| `pr_merge` | tool | PR merge करता है (merge/squash/rebase, वैकल्पिक head-branch delete) |
-| `pr_update` | tool | PR update करता है (title/body/state/base) |
-| `gh_review` | tool | PR पढ़ता है: metadata, capped diff, comments, CI, static findings |
-| `review_post` | tool | review comment प्रकाशित करता है (summary या line-anchored inline) |
-| `gh_issue` | tool | issues को list / get / comment करता है (PRs `kind: "pr"` marked) |
-| `issue_open` | tool | issue बनाता है |
-| `issue_comment` | tool | issue या PR पर comment करता है |
-| `issue_close` | tool | issue बंद करता है (वैकल्पिक state reason) |
-| `gh_search` | tool | issues और PRs खोजता है (अलग search quota) |
-| `gh_repo` | tool | repository metadata पढ़ता है |
-| `gh_file` | tool | किसी branch/tag/commit पर एक file पढ़ता है |
-| `gh_repo_search` | tool | GraphQL repository खोज (अलग search quota) |
-| `gh_checks` | tool | GraphQL PR status checks (check runs + commit statuses) |
-| `/pr create` | command | git स्थिति पढ़ता है और `pr_create` instruction queue करता है |
-| `/review` | command | background review job start / stop / post करता है |
-| `/issue open` | command | `issue_open` instruction queue करता है |
-| `ci_run` | tool | composite action / CI driver द्वारा चलाई गई one-shot CI review |
-| review bot | surface | idempotent inline comments वाला polling review bot (`ci.*`) |
-| status-check gate | surface | PR head commit के हिसाब से `success` / `needs-changes` verdict प्रकाशित करता है (`action.yml`) |
+## इकोसिस्टम और इंटरऑपरेबिलिटी
 
-### उदाहरण
+- वितरण और गाइड: [Gitee Mirror](https://gitee.com/perrylink/dsh-github-bot) · [dshfind](https://dshfind.com/plugins/PerryLink/dsh-github-bot) · [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-github-bot) · [DSH Market](https://dsh.market/) · [Plugin Guide](https://perrylink.github.io/dsh-plugin-guide/)
+- इंटरऑपरेबिलिटी: नेमस्पेस्ड टूल, शून्य सेवा/स्लॉट/HTTP रूट टकराव, `tools/pre-execute` `next()` के माध्यम से साफ़ डेलिगेट करता है (`dsh-plugin-doctor` K10–K13 सभी `pass`)।
+- 1024 Store चैनल: `npm i -g dsh1024 && dsh1024 plugin --profile web add dsh-github-bot`
+- सभी 99 PerryLink प्लगइन का पूर्ण कैटलॉग: [Plugin Family](docs/family.md)।
+- श्रेय: [@PerryLink](https://github.com/PerryLink), [@JosephTian876](https://github.com/JosephTian876) (#11), [@womeimingzi11](https://github.com/womeimingzi11) (#14), [@AraragiEro](https://github.com/AraragiEro) (#6), [@alexchenzl](https://github.com/alexchenzl) (#5)।
 
-ये प्लगइन के वास्तविक प्रवेश बिंदु हैं; एक बार इंस्टॉल करके एक चलाएँ।
-
-**विस्तृत उदाहरण** — टूल `pr_create`, इनपुट:
-
-```json
-{
-  "title": "feat: shiny",
-  "body": "desc"
-}
-```
-
-आउटपुट:
-
-```text
-created pull request #7: https://github.com/o/r/pull/7 (main ← feat/shiny)
-```
-
-*Observed from `plugins/dsh-github-bot/test/tools.test.ts:69-74 (fixture + assertions); renderer at plugins/dsh-github-bot/src/tools.ts:189`*
-
-**विफलता शाखा** — इनपुट:
-
-```text
-{"title":"x"} (credentials seam empty; GITHUB_TOKEN unset; gh not logged in)
-```
-
-आउटपुट:
-
-```text
-{
-  "status": "error",
-  "code": "no-token",
-  "message": "no GitHub token found (source: credentials/env/gh)",
-  "guidance": "Configure one of: 1) a dsh credential for this reference (recommended; $DSH_HOME/.credentials.yaml), 2) the same-named environment variable, or 3) `gh auth login` for the gh CLI. Set `tokenSource` in cordis.yml to pin one source."
-}
-```
-
-*Observed from `plugins/dsh-github-bot/src/credential.ts:96-104; plugins/dsh-github-bot/test/tools.test.ts:88-93`*
-
-**संक्षिप्त उदाहरण**: `pr_merge` · `gh_review`
-
-### आर्किटेक्चर
-
-- **Credential seam.** `tokenSource: auto` प्रति operation क्रम में resolve करता है: credentials seam (`GITHUB_TOKEN` reference) → environment variable → `gh` CLI token। मान REST client को दिया गया local variable है; वह कभी canonical values, renders, cards, command outputs, injected notices, job output, approval reasons या error messages में नहीं जाता।
-- **Approval gate.** सभी writes model tools से होकर गुजरते हैं। `tools/pre-execute` waterfall listener write tools के लिए `ask` लौटाता है, इसलिए registry `ctx.approval` के ज़रिए मानव से पूछता है (host `approval/asked` + `approval/decided` audit pair लॉग करता है) और बिना answerer के fail closed हो जाता है। Commands कभी सीधे write नहीं करते: write command read-only context इकट्ठा करता है, फिर एजेंट को जगाता है ताकि model gated tool को एक turn के भीतर चलाए।
-- **Background review job.** `/review <pr>` `ctx.jobs` पर `github-review` job शुरू करता है; job metadata (inline posting के लिए head-commit SHA), capped diff, CI checks और मौजूदा comments लाता है, फिर deterministic multi-file analyzer (`src/review.ts`) चलाता है। Job कॉल करने वाले agent के नंगे `SessionId` का है — `0.1.7-alpha.1` registry को `SessionId` पर fence करता है, `Agent` union के बिना — इसलिए `dsh-tool-jobs` composed होना चाहिए, वरना `start` मना कर देगा। `reviewMode: "model"` पर job capped diff host के `subagents` seam से one-shot subagent को सौंपता है। Completion host के `dsh-tool-jobs` consumer से session तक पहुँचती है; model उसे `job_output` से पढ़ता है और `review_post` से प्रकाशित करता है।
-- **CI composite action / review bot / status-check gate.** Repo में composite action (`action.yml`) है जो PRs की समीक्षा करता है, CI ठीक करता है और report लिखता है; polling review bot idempotent inline comments प्रकाशित करता है; और status-check gate PR head commit के हिसाब से verdict प्रकाशित करता है। One-shot `ci_run` tool headless run चलाता है। हर write approval-gated रहता है।
-
-## कॉन्फ़िगरेशन
-
-सभी tunables Schemastery `Config` fields हैं (cordis.yml से बदले जा सकते हैं)। id-लक्षित override पूरी row बदल देता है — जो keys चाहिए उन्हें दोबारा लिखें। `cordis.patch.yml` हर key को inline दस्तावेज़ित करता है। GUI में **Plugins पेज settings card** (Official समूह) `tokenRef` उस entry के अपने configuration form से पढ़ता है — `0.1.7-alpha.1` host ने `ctx.settingsScope` binding और उसके पीछे का namespace-registration seam हटा दिया, इसलिए कार्ड अब कोई settings namespace नहीं रखता। GitHub token configuration field नहीं है: कार्ड बताता है कि referenced credential सेट है या नहीं, और उसे credentials फ़ाइल के ज़रिए लिखता है — host half वहीं से resolve करता है।
-
-सबसे अधिक इस्तेमाल होने वाली keys:
-
-| कुंजी | डिफ़ॉल्ट | अर्थ |
-|---|---|---|
-| `tokenSource` | `auto` | `auto` (credentials → env → gh) या `credentials` / `env` / `gh` में से कोई एक |
-| `tokenRef` | `GITHUB_TOKEN` | Credential-seam reference / environment-variable नाम |
-| `defaultOwnerRepo` | — | जब कोई call कोई नाम न दे और git के पास कोई origin न हो तो fallback `owner/repo` |
-| `autoCommit` | `false` | क्या `/pr create` model को पहले commit+push करने का निर्देश दे सकता है |
-| `prCommandName` | `pr` | PR परिवार का स्लैश कमांड नाम; नाम पहले से लिया हो तो `gh-<name>` |
-| `reviewCommandName` | `review` | समीक्षा परिवार का स्लैश कमांड नाम; नाम पहले से लिया हो तो `gh-<name>` |
-| `issueCommandName` | `issue` | issue परिवार का स्लैश कमांड नाम; नाम पहले से लिया हो तो `gh-<name>` |
-| `maxDiffChars` | `8000` | reviews में पढ़े जाने वाले PR diffs की character सीमा |
-| `reviewMode` | `static` | Review engine: `static` (deterministic analyzer) या `model` (host के `subagents` seam से one-shot subagent; seam अनुपस्थित होने पर fail loud) |
-| `allowedActions` | `8 write actions` | Write-action whitelist; बाकी सब approval से पहले अस्वीकार |
-| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
-| `ci` | `{ enabled: false, … }` | CI integration section: polling review bot, status-check gate और one-shot `ci_run` tool (सभी `ci.*` keys इसी में हैं) |
-
-<details>
-<summary>पूरी कॉन्फ़िगरेशन तालिका (25 keys)</summary>
-
-| कुंजी | डिफ़ॉल्ट | अर्थ |
-|---|---|---|
-| `tokenSource` | `auto` | `auto` (credentials → env → gh) या `credentials` / `env` / `gh` में से कोई एक |
-| `tokenRef` | `GITHUB_TOKEN` | Credential-seam reference / environment-variable नाम |
-| `defaultOwnerRepo` | — | जब कोई call कोई नाम न दे और git के पास कोई origin न हो तो fallback `owner/repo` |
-| `autoCommit` | `false` | क्या `/pr create` model को पहले commit+push करने का निर्देश दे सकता है |
-| `maxDiffChars` | `8000` | reviews में पढ़े जाने वाले PR diffs की character सीमा |
-| `renderExcerptChars` | `2000` | tool output में render किए जाने वाले diff excerpt की character सीमा |
-| `maxComments` | `20` | `gh_review` द्वारा सूचीबद्ध PR comments की सीमा |
-| `reviewJobTimeoutMs` | `600000` | एक background review job की समय-सीमा (`timeout` के साथ fail होता है) |
-| `maxReviewRecords` | `50` | in-memory review-job records की सीमा; सबसे पुराने settled records पहले evict होते हैं |
-| `maxFileChars` | `12000` | `gh_file` द्वारा पढ़े गए file contents की character सीमा |
-| `maxFindings` | `50` | प्रति review analyzer findings की सीमा |
-| `maxLineLength` | `300` | line length जिसके पार analyzer long-line finding flag करता है |
-| `reviewMode` | `static` | Review engine: `static` (deterministic analyzer) या `model` (host के `subagents` seam से one-shot subagent; seam अनुपस्थित होने पर fail loud) |
-| `modelReviewProvider` | — | `reviewMode: "model"` के लिए subagent provider नाम; डिफ़ॉल्ट रूप से पहले registered provider का उपयोग |
-| `maxRetries` | `3` | प्रति request 429 retry प्रयास |
-| `retryBaseMs` | `500` | Retry backoff आधार (प्रति प्रयास दोगुना) |
-| `retryMaxWaitMs` | `60000` | Retry backoff की अधिकतम सीमा |
-| `requestTimeoutMs` | `30000` | प्रति request hard timeout; exceed होने पर fetch abort |
-| `apiBaseUrl` | `https://api.github.com` | GitHub REST base URL (GitHub Enterprise) |
-| `allowedActions` | `8 write actions` | Write-action whitelist; बाकी सब approval से पहले अस्वीकार |
-| `enableWriteTools` | `true` | Register the write tools; set to `false` for a read-only surface (least privilege). Registered writes stay approval-gated and bounded by `allowedActions`. |
-| `workspaceDir` | process cwd | read-only git inspection के लिए working directory |
-| `ci` | `{ enabled: false, … }` | CI integration section: polling review bot, status-check gate और one-shot `ci_run` tool (सभी `ci.*` keys इसी में हैं) |
-
-</details>
-
-```text
-allowedActions (default):
-  pr.create, pr.merge, pr.update, review.post,
-  issue.create, issue.comment, issue.close, ci.run
-```
-
-प्रोफ़ाइल पैच में override उदाहरण:
-
-```yaml
-- insert:
-    - id: dsh-github-bot
-      name: dsh-github-bot
-      config:
-        tokenSource: auto
-        defaultOwnerRepo: PerryLink/dsh-github-bot
-        autoCommit: false
-```
-
-## FAQ
-
-<details>
-<summary>Token वास्तव में कहाँ रहता है? क्या वह logs या errors में लीक हो सकता है?</summary>
-
-Token configuration field नहीं है। `tokenSource: auto` प्रति operation इस क्रम में resolve करता है: credentials seam (`GITHUB_TOKEN` reference) → उसी नाम का environment variable → `gh` CLI; resolve हुआ मान REST client को दिया गया local variable है और केवल Authorization header में भेजा जाता है। वह कभी canonical values, renders, cards, command outputs, injected notices, job output, approval reasons या error messages में नहीं जाता। उसे `$DSH_HOME/.credentials.yaml` में `tokenRef` की key के साथ लिखना अनुशंसित तरीका है; host का settings card केवल बताता है कि referenced credential सेट है या नहीं और उसे credentials फ़ाइल से लिखता है।
-
-</details>
-
-<details>
-<summary>होस्ट में approval answerer न हो तो क्या चुपचाप पास हो जाता है?</summary>
-
-नहीं। Write tools `tools/pre-execute` पर `ask` माने जाते हैं, registry `ctx.approval` के ज़रिए मानव से पूछता है और host `approval/asked` + `approval/decided` audit pair लॉग करता है; answerer न होने पर निर्णय सबसे सख्त पर जाता है — कभी silent pass-through नहीं। Commands भी सीधे write नहीं करते: write command read-only context इकट्ठा करता है और एजेंट को जगाता है, जो gated tool को एक turn के भीतर चलाता है।
-
-</details>
-
-<details>
-<summary>Background review job किस पर निर्भर है? रीस्टार्ट पर खो जाता है?</summary>
-
-`/review <pr>` `ctx.jobs` पर `github-review` job शुरू करता है; job कॉल करने वाले agent के नंगे `SessionId` का है, इसलिए profile में `dsh-tool-jobs` composed होना चाहिए, वरना `start` मना कर देगा। Review report process memory में job id के आधार पर रहती है और disk पर कुछ durable नहीं लिखा जाता; record map `maxReviewRecords` से capped है (सबसे पुराने settled records पहले evict), इसलिए restart पर वह चली जाती है। Completion host के `dsh-tool-jobs` consumer से session तक पहुँचती है; model उसे `job_output` से पढ़ता है और `review_post` से प्रकाशित करता है।
-
-</details>
-
-<details>
-<summary>क्या review tokens खर्च करता है या requests धीमी करता है?</summary>
-
-डिफ़ॉल्ट `reviewMode: "static"` deterministic rule analyzer है — शून्य tokens, reproducible। केवल `reviewMode: "model"` host के `subagents` seam से model बुलाता है और tokens खर्च करता है। Reads `maxDiffChars`, `renderExcerptChars`, `maxComments` और `maxFileChars` से सीमित हैं; हर request का `requestTimeoutMs` है, और 429s `Retry-After`/`x-ratelimit-reset` backoff (`maxRetries`, `retryBaseMs`, `retryMaxWaitMs`) से retry होते हैं जबकि बची quota हर result पर दिखती है।
-
-</details>
-
-## सुरक्षा सीमाएँ
-
-- **Approval, enforcement नहीं।** Writes official seam पर केवल `ask`/deny decisions उत्पन्न करते हैं; sandbox और approval systems ही enforcement authorities रहते हैं।
-- **Fail closed।** Approval answerer अनुपस्थित होने पर सबसे सख्त decision पर degrade होता है — कभी silent pass-through नहीं।
-- **Token कभी process से बाहर नहीं जाता।** यह प्रति operation पढ़ा जाता है और केवल Authorization header में भेजा जाता है; कभी logged, rendered, injected या errors में नहीं आता।
-- **Approval से बाहर कोई write नहीं।** `/pr create` कभी खुद commit या push नहीं करता; `autoCommit: true` के साथ model वे writes bash tool के अपने approval gate से करता है। Review job कोई write नहीं करता; केवल `review_post` approval के बाद प्रकाशित करता है।
-- **Untrusted content escaped और marked होता है।** `formatPostBody` diff से लिए गए file names को backtick- और HTML-escape करता है, और external GitHub content (files, bodies, comments, search results) renders में external के रूप में marked होता है।
-- **Bounded work और rate limits।** 429s को backoff के साथ retry किया जाता है; शेष quota हर result पर (failures सहित) दिखाया जाता है।
-
-## अनुमतियाँ और डेटा
-
-- **अनुमतियाँ**: writes official approval seam पर चलते हैं; कुछ भी re-implement या bypass नहीं किया जाता। Plugin अपने workshop manifest में `network:outbound` और `filesystem:write` घोषित करता है।
-- **डेटा**: review reports process memory में job id के आधार पर रहती हैं; CI pipeline `ci.reportDir` (default: `DSH_GITHUB_CI_OUTPUT_DIR`, फिर workspace) में JSON + Markdown report फ़ाइलें लिखता है। इसके अलावा कुछ durable नहीं है।
-- **Session log**: plugin कोई custom session event types नहीं जोड़ता; सारा model-visible content host-logged surfaces से होकर बहता है (`tool/result`, `user/message`, `command/run`, `approval/asked`…). Commands जो notices queue करते हैं वे plugin का अपना source kind ले जाते हैं, `{ kind: 'dsh-github-bot', form: 'notice', summary }` — host में कोई catch-all `plugin` kind नहीं है, और उसका session-format admission path उसे सीधे अस्वीकार करता है।
-
-## ज्ञात सीमाएँ
-
-- **कोई custom session events नहीं** — जानबूझकर (Architecture देखें); audit trails host के अपने event vocabulary पर निर्भर करते हैं।
-- **Static analyzer by default** — deterministic rules (`src/review.ts`), शून्य tokens, reproducible। `reviewMode: "model"` tokens खर्च करता है और इसके लिए `subagents` seam व एक registered provider चाहिए।
-- **Jobs और records process-local हैं** — review report plugin memory में job id के आधार पर रहती है; record map `maxReviewRecords` से capped है (सबसे पुराने settled records पहले evict होते हैं)।
-- **npm `latest` dist-tags पुराने हैं** — `dsh-base` द्वारा दिए गए profile closure से install करें; कभी भी bare `npm i @deepseek-ai/dsh-tools` से न करें।
-
-## अन्य DSH प्लगइनों के साथ इंटरऑपरेबिलिटी
-
-**DSH `0.2.0-rc.2`** (वह रनटाइम जिसके लिए यह README प्रकाशित है) और 2026-10-05 को सर्वे किए गए उच्च-स्टार प्लगइन सेट के विरुद्ध सत्यापित।
-
-यह प्लगइन अन्य प्लगइनों में **हस्तक्षेप नहीं करता**, उन उच्च-स्टार प्लगइनों सहित जो व्यापक रूप से इंस्टॉल हैं:
-
-- **कोई टूल-नाम टकराव नहीं।** सभी टूल नेमस्पेस युक्त हैं; कोई भी ऐसा नंगा नाम नहीं लेता जो पहले से किसी अंतर्निहित टूल या अन्य प्लगइन का हो।
-- **कोई सर्विस-की टकराव नहीं।** यह कोई सर्विस key प्रदान नहीं करता, इसलिए टकराव संभव नहीं।
-- **कोई स्लॉट टकराव नहीं।** यह कोई क्लाइंट slot key पंजीकृत नहीं करता, इसलिए `shadows-shipped-ui` सीट के लिए प्रतिस्पर्धा नहीं करता।
-- **कोई HTTP रूट टकराव नहीं।** यह कोई `webServer` प्रीफ़िक्स पंजीकृत नहीं करता।
-- **कोई patch-लेयर टकराव नहीं।** बंडल patch केवल अपनी पंक्ति `insert` करता है; कभी किसी अंतर्निहित पंक्ति का `config` ओवरराइड नहीं करता।
-- **कोई वैश्विक परिवर्तन नहीं।** यह प्रोटोटाइप नहीं बदलता, `process.env` नहीं लिखता, और वैश्विक fetch dispatcher प्रतिस्थापित नहीं करता।
-
-**साझा ईवेंट लिसनर रचना से ही अहस्तक्षेपी हैं।** यह क्रम-संवेदनशील ईवेंट `tools/pre-execute` को `ctx.on()` से देखता है — Cordis का **ब्रॉडकास्ट** पंजीकरण, जहाँ हर लिसनर चलता है और कोई किसी दूसरे को वंचित नहीं कर सकता। **यहाँ प्रत्येक लिसनर `next()` से डेलिगेट करता है**, इसलिए श्रृंखला कभी शॉर्ट-सर्किट नहीं होती, और बदलाव `next()` के दिए मान पर लागू होता है, उसकी जगह लौटाया नहीं जाता:
-
-- `tools/pre-execute` — also used by `cc-safety-net` (1576★).
-
-स्थैतिक प्रमाण: इस रिपॉज़िटरी पर `dsh-plugin-doctor` के K10–K13 सभी `pass` हैं।
-
-## संगतता
-
-| सतह | स्थिति |
-|---|---|
-| Harness | DeepSeek Harness `dsh-v0.3.0-rc.4` (2026-12-18 को सत्यापित): `engines.dsh >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`; P0 compatibility पथों के regression tests हैं। |
-| Node | `^22.19.0 \|\| >=24.0.0` |
-| प्लेटफ़ॉर्म | सभी (host plugin; GitHub तक outbound network) |
-| मॉडल | कोई भी (static review deterministic है; `reviewMode: "model"` वैकल्पिक) |
-
-## इकोसिस्टम और गुणवत्ता
-
-- [Gitee मिरर](https://gitee.com/perrylink/dsh-github-bot) (सिंक मिरर; GitHub ही canonical है)
-- [dshfind प्लगइन पेज](https://dshfind.com/plugins/PerryLink/dsh-github-bot) (इंस्टॉल और रैंकिंग)
-- [OpenSSF Scorecard रिपोर्ट](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-github-bot) ([.github/workflows/scorecard.yml](.github/workflows/scorecard.yml) से संचालित)
-- [dsh-plugin-doctor सत्यापन रिपोर्ट](https://github.com/PerryLink/dsh-plugin-doctor#verified-徽章) (K10–K13 सभी `pass`)
-- [DSH Market](https://dsh.market/) (सूचीबद्ध)
-- **1024 स्टोर चैनल**: एक बार `npm i -g dsh1024`, फिर `dsh1024 plugin --profile web add dsh-github-bot` ([deepseek1024.com](https://deepseek1024.com) की इंस्टॉल रैंकिंग में गिना जाता है)
-- [इकोसिस्टम ज्ञान-आधार](https://perrylink.github.io/dsh-plugin-guide/): मापे गए आँकड़े, मार्केटिंग नहीं — प्लगइन विकास गाइड · चयन डेटा · रखरखाव मानदंड
-
-## डेवलपमेंट
+## विकास और लाइसेंस
 
 ```sh
-pnpm install             # node ^22.19 || >=24
-pnpm run build           # tsc --noEmitOnError → lib/ (fix-dts और client bundle सहित)
-pnpm run prepare         # self-contained git-install build (scripts/prepare.mjs)
-pnpm run prepublishOnly  # प्रकाशन से पहले build + test
-pnpm test                # vitest run
-pnpm run typecheck       # tsc --noEmit
-pnpm run check:readmes   # README anchors, tools और config keys की जाँच करता है
+pnpm install
+pnpm run build && pnpm run typecheck && pnpm test
+pnpm run verify:self-contained && pnpm run verify:artifacts && pnpm run check:readmes
 ```
 
-अलग docs build नहीं है: README की छवियाँ [`scripts/gen-readme-assets.py`](scripts/gen-readme-assets.py) से प्रोग्रामेटिक रूप से बनती हैं — hero बैनर के लिए Pillow, सीमा-चित्र के लिए हाथ से लिखा SVG, दोनों हल्के और गहरे रूप में, और स्क्रिप्ट दोबारा चलाई जा सकती है। पुराना `dsh-github-bot-flow-{light,dark}.svg` युग्म और demo चित्र बाहरी लिंक के लिए `docs/assets/` में रहते हैं।
-
-रिपॉज़िटरी संरचना:
-
-```
-src/index.ts          plugin entry (name/inject/apply, applyWithDeps for tests)
-src/config.ts         Schemastery Config
-src/types.ts          local structural views of host services + Context merging
-src/credential.ts     token resolution (seam → env → gh), per operation
-src/github.ts         REST client: 429 retry, rate limits, diff media type
-src/git.ts            read-only git inspection + origin parsing for any API host
-src/review.ts         deterministic diff analyzer + sanitized comment drafting
-src/jobs.ts           github-review background job producer (metadata + diff + CI + comments)
-src/approval-gate.ts  tools/pre-execute ask/deny gate with write previews
-src/tools.ts          the fourteen model-facing tools
-src/ci/               ci_run tool, polling review bot, status-check pipeline
-src/commands.ts       /pr, /review, /issue
-src/present.ts        pure UI-card presenters
-test/                 vitest suite + mock host scaffolding + opt-in e2e smoke
-cordis.patch.yml      bundle patch (one insert row)
-scripts/prepare.mjs   self-contained git-install build
-scripts/gen-readme-assets.py  README visuals (hero webp + boundary SVG)
-```
-
-विषय: `dsh`, `dsh-plugin`, `deepseek-harness`, `github`, `pull-request`, `code-review`, `issue-tracker`
-
-## परिवार और आभार
-
-यह प्रोजेक्ट [PerryLink](https://github.com/PerryLink) के DeepSeek Harness प्लगइन परिवार का हिस्सा है (सभी Apache-2.0)। अगर यह उपयोगी लगे, **एक star अगले व्यक्ति को इसे खोजने में मदद करता है** — इससे कोई सुविधा अनलॉक नहीं होती।
-
-- [@PerryLink](https://github.com/PerryLink) — निर्माता और maintainer: GitHub tool surface, approval gate, background review jobs, CI composite action, review bot, status-check gate और पाँच-भाषा docs।
-- [@JosephTian876](https://github.com/JosephTian876) — unbundled `lib/client.js` रिपोर्ट (#11)।
-- [@womeimingzi11](https://github.com/womeimingzi11) — browser-half module-loader registration रिपोर्ट (#14); factory-wrapped bundle बाद के रिलीज़ में आया।
-- [@AraragiEro](https://github.com/AraragiEro) — Plugins settings पेज में GitHub token settings card (#6)।
-- [@alexchenzl](https://github.com/alexchenzl) — DSH Directory पर plugin को सूचीबद्ध करने का निमंत्रण (#5)।
-
-## PerryLink DSH प्लगइन परिवार
-
-<details>
-<summary>सभी प्लगइन खोलें</summary>
-
-| प्लगइन | स्थिति |
-|---|---|
-| **[dsh-aqua-input-check](https://github.com/PerryLink/dsh-aqua-input-check)** |  |
-| **[dsh-archive-check](https://github.com/PerryLink/dsh-archive-check)** |  |
-| **[dsh-auto-review](https://github.com/PerryLink/dsh-auto-review)** |  |
-| **[dsh-autotier](https://github.com/PerryLink/dsh-autotier)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-background-agents](https://github.com/PerryLink/dsh-background-agents)** | 🚫 सेवानिवृत्त — रिपॉज़िटरी README देखें |
-| **[dsh-bid-ca-precheck](https://github.com/PerryLink/dsh-bid-ca-precheck)** |  |
-| **[dsh-bid-qual-check](https://github.com/PerryLink/dsh-bid-qual-check)** |  |
-| **[dsh-budget](https://github.com/PerryLink/dsh-budget)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-cert-mcp](https://github.com/PerryLink/dsh-cert-mcp)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-check-pack](https://github.com/PerryLink/dsh-check-pack)** |  |
-| **[dsh-checkpoint-rewind](https://github.com/PerryLink/dsh-checkpoint-rewind)** |  |
-| **[dsh-claude-move](https://github.com/PerryLink/dsh-claude-move)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-click](https://github.com/PerryLink/dsh-click)** |  |
-| **[dsh-clinic](https://github.com/PerryLink/dsh-clinic)** |  |
-| **[dsh-codemod](https://github.com/PerryLink/dsh-codemod)** |  |
-| **[dsh-community-bench](https://github.com/PerryLink/dsh-community-bench)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-composer-history](https://github.com/PerryLink/dsh-composer-history)** |  |
-| **[dsh-contract-stance](https://github.com/PerryLink/dsh-contract-stance)** |  |
-| **[dsh-customs-doc-check](https://github.com/PerryLink/dsh-customs-doc-check)** |  |
-| **[dsh-data-quality](https://github.com/PerryLink/dsh-data-quality)** | 🧊 फ़्रोज़न — रेपो README देखें |
-| **[dsh-defend](https://github.com/PerryLink/dsh-defend)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-demurrage-ledger](https://github.com/PerryLink/dsh-demurrage-ledger)** |  |
-| **[dsh-dida](https://github.com/PerryLink/dsh-dida)** |  |
-| **[dsh-doublecheck](https://github.com/PerryLink/dsh-doublecheck)** |  |
-| **[dsh-draw](https://github.com/PerryLink/dsh-draw)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-drill-script-check](https://github.com/PerryLink/dsh-drill-script-check)** |  |
-| **[dsh-eia-guide-check](https://github.com/PerryLink/dsh-eia-guide-check)** |  |
-| **[dsh-emergency-plan](https://github.com/PerryLink/dsh-emergency-plan)** |  |
-| **[dsh-essay-rubric-check](https://github.com/PerryLink/dsh-essay-rubric-check)** |  |
-| **[dsh-evidence-check](https://github.com/PerryLink/dsh-evidence-check)** |  |
-| **[dsh-export-ctl-check](https://github.com/PerryLink/dsh-export-ctl-check)** |  |
-| **[dsh-fast](https://github.com/PerryLink/dsh-fast)** |  |
-| **[dsh-fmea-table-check](https://github.com/PerryLink/dsh-fmea-table-check)** |  |
-| **[dsh-forecast-penalty](https://github.com/PerryLink/dsh-forecast-penalty)** |  |
-| **[dsh-fund-research](https://github.com/PerryLink/dsh-fund-research)** |  |
-| **[dsh-github-bot](https://github.com/PerryLink/dsh-github-bot)** |  |
-| **[dsh-gongwen-flow-check](https://github.com/PerryLink/dsh-gongwen-flow-check)** |  |
-| **[dsh-gongwen-word-check](https://github.com/PerryLink/dsh-gongwen-word-check)** |  |
-| **[dsh-guard-plan-qc](https://github.com/PerryLink/dsh-guard-plan-qc)** |  |
-| **[dsh-hazchem-check](https://github.com/PerryLink/dsh-hazchem-check)** |  |
-| **[dsh-hazplan-check](https://github.com/PerryLink/dsh-hazplan-check)** |  |
-| **[dsh-hidden-risk-map](https://github.com/PerryLink/dsh-hidden-risk-map)** |  |
-| **[dsh-hs-classify](https://github.com/PerryLink/dsh-hs-classify)** |  |
-| **[dsh-icd-rule-check](https://github.com/PerryLink/dsh-icd-rule-check)** |  |
-| **[dsh-industry-research](https://github.com/PerryLink/dsh-industry-research)** |  |
-| **[dsh-lawcite-adapter](https://github.com/PerryLink/dsh-lawcite-adapter)** |  |
-| **[dsh-laya](https://github.com/PerryLink/dsh-laya)** |  |
-| **[dsh-lc-doc-check](https://github.com/PerryLink/dsh-lc-doc-check)** |  |
-| **[dsh-learning-gap-check](https://github.com/PerryLink/dsh-learning-gap-check)** |  |
-| **[dsh-library](https://github.com/PerryLink/dsh-library)** |  |
-| **[dsh-local-ai](https://github.com/PerryLink/dsh-local-ai)** |  |
-| **[dsh-lsp-actions](https://github.com/PerryLink/dsh-lsp-actions)** |  |
-| **[dsh-mask](https://github.com/PerryLink/dsh-mask)** |  |
-| **[dsh-mcp-panel](https://github.com/PerryLink/dsh-mcp-panel)** |  |
-| **[dsh-medrec-qc](https://github.com/PerryLink/dsh-medrec-qc)** |  |
-| **[dsh-memento](https://github.com/PerryLink/dsh-memento)** | 🧊 फ़्रोज़न — रेपो README देखें |
-| **[dsh-nsfc-form-check](https://github.com/PerryLink/dsh-nsfc-form-check)** |  |
-| **[dsh-nurse-record-check](https://github.com/PerryLink/dsh-nurse-record-check)** |  |
-| **[dsh-observe](https://github.com/PerryLink/dsh-observe)** |  |
-| **[dsh-origin-rvc-check](https://github.com/PerryLink/dsh-origin-rvc-check)** |  |
-| **[dsh-ota-review-check](https://github.com/PerryLink/dsh-ota-review-check)** |  |
-| **[dsh-output-styles](https://github.com/PerryLink/dsh-output-styles)** |  |
-| **[dsh-paper-doc-adapter](https://github.com/PerryLink/dsh-paper-doc-adapter)** |  |
-| **[dsh-param-repair](https://github.com/PerryLink/dsh-param-repair)** |  |
-| **[dsh-permission-rules](https://github.com/PerryLink/dsh-permission-rules)** |  |
-| **[dsh-permit-report-check](https://github.com/PerryLink/dsh-permit-report-check)** |  |
-| **[dsh-phocinae](https://github.com/PerryLink/dsh-phocinae)** |  |
-| **[dsh-phone-inbox](https://github.com/PerryLink/dsh-phone-inbox)** |  |
-| **[dsh-pipeline-check](https://github.com/PerryLink/dsh-pipeline-check)** |  |
-| **[dsh-pleading-draft](https://github.com/PerryLink/dsh-pleading-draft)** |  |
-| **[dsh-policy-brief-draft](https://github.com/PerryLink/dsh-policy-brief-draft)** |  |
-| **[dsh-power-loss-split](https://github.com/PerryLink/dsh-power-loss-split)** |  |
-| **[dsh-power-ticket-check](https://github.com/PerryLink/dsh-power-ticket-check)** |  |
-| **[dsh-ppap-check](https://github.com/PerryLink/dsh-ppap-check)** |  |
-| **[dsh-primer](https://github.com/PerryLink/dsh-primer)** |  |
-| **[dsh-protest-deadline](https://github.com/PerryLink/dsh-protest-deadline)** |  |
-| **[dsh-railway-window](https://github.com/PerryLink/dsh-railway-window)** |  |
-| **[dsh-reach](https://github.com/PerryLink/dsh-reach)** | 🧊 फ़्रोज़न — रिपॉज़िटरी README देखें |
-| **[dsh-repair-order-qc](https://github.com/PerryLink/dsh-repair-order-qc)** |  |
-| **[dsh-research-report](https://github.com/PerryLink/dsh-research-report)** |  |
-| **[dsh-review-reply-check](https://github.com/PerryLink/dsh-review-reply-check)** |  |
-| **[dsh-rulefile-check](https://github.com/PerryLink/dsh-rulefile-check)** |  |
-| **[dsh-safety-brief-check](https://github.com/PerryLink/dsh-safety-brief-check)** |  |
-| **[dsh-scaffold](https://github.com/PerryLink/dsh-scaffold)** |  |
-| **[dsh-score](https://github.com/PerryLink/dsh-score)** | 🧊 फ़्रोज़न — रेपो README देखें |
-| **[dsh-security-pack](https://github.com/PerryLink/dsh-security-pack)** |  |
-| **[dsh-session-pin](https://github.com/PerryLink/dsh-session-pin)** | 🚫 सेवानिवृत्त — रिपॉज़िटरी README देखें |
-| **[dsh-session-sync](https://github.com/PerryLink/dsh-session-sync)** |  |
-| **[dsh-site-log-check](https://github.com/PerryLink/dsh-site-log-check)** |  |
-| **[dsh-soe-decision-check](https://github.com/PerryLink/dsh-soe-decision-check)** |  |
-| **[dsh-soilwater-check](https://github.com/PerryLink/dsh-soilwater-check)** |  |
-| **[dsh-sop-sync-check](https://github.com/PerryLink/dsh-sop-sync-check)** |  |
-| **[dsh-spc-gbt-adapter](https://github.com/PerryLink/dsh-spc-gbt-adapter)** |  |
-| **[dsh-talk](https://github.com/PerryLink/dsh-talk)** |  |
-| **[dsh-team-rooms](https://github.com/PerryLink/dsh-team-rooms)** | 🚫 सेवानिवृत्त — रिपॉज़िटरी README देखें |
-| **[dsh-tender-extract](https://github.com/PerryLink/dsh-tender-extract)** |  |
-| **[dsh-tender-matrix](https://github.com/PerryLink/dsh-tender-matrix)** |  |
-| **[dsh-test-drive](https://github.com/PerryLink/dsh-test-drive)** |  |
-| **[dsh-warranty-calc](https://github.com/PerryLink/dsh-warranty-calc)** |  |
-
-</details>
-
-## लाइसेंस
-
-[LICENSE](LICENSE) (Apache License 2.0) © 2026 dsh-github-bot contributors
-
-<p align="center"><sub>Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से असंबद्ध।</sub></p>
+<!-- automd:footer -->
+[CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md), [PRIVACY](PRIVACY.md), और [CHANGELOG](CHANGELOG.md) देखें। [Apache-2.0](LICENSE) के तहत लाइसेंस प्राप्त।
+<!-- /automd:footer -->
