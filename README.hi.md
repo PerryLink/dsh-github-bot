@@ -148,13 +148,13 @@ permissions:
 ```
 
 ```yaml
-- uses: PerryLink/dsh-github-bot@v0.10.6
+- uses: PerryLink/dsh-github-bot@v0.10.7
   with:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
     dsh-version: 0.3.0-rc.4
-    plugin-version: 0.10.6
+    plugin-version: 0.10.7
 ```
 
 पुनरुत्पादनीय रन के लिए `dsh-version` और `plugin-version` पिन करें, और केवल इन्हीं चार अनुमतियों तक सीमित फ़ाइन-ग्रेन्ड PAT को प्राथमिकता दें।

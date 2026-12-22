@@ -148,13 +148,13 @@ permissions:
 ```
 
 ```yaml
-- uses: PerryLink/dsh-github-bot@v0.10.6
+- uses: PerryLink/dsh-github-bot@v0.10.7
   with:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
     dsh-version: 0.3.0-rc.4
-    plugin-version: 0.10.6
+    plugin-version: 0.10.7
 ```
 
 Fija `dsh-version` y `plugin-version` para ejecuciones reproducibles y prefiere un PAT detallado limitado solo a estos cuatro permisos.
