@@ -10,7 +10,7 @@
 *让 agent 直接处理 GitHub 的 PR、审查、Issue 与 CI——每个写操作先拿人类批准，token 永不落日志。*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README.en.md) | [Español](README.es.md) | Português | [हिन्दी](README.hi.md)
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (verificado `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Plugin comunitário, sem afiliação com a DeepSeek · [简体中文](README.md) | [English](README.en.md) | [Español](README.es.md) | Português | [हिन्दी](README.hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -130,7 +130,7 @@ Todos os ajustes são campos `Config` do Schemastery; o cartão de configuraçõ
 
 | Dimensão | Status |
 |---|---|
-| **Host** | DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` (verificado em `v0.3.0-rc.4`, com testes de compatibilidade 0.2) |
+| **Host** | DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` (verificado em `v0.4.0-alpha.1`, com testes de compatibilidade 0.2) |
 | **Node.js** | `>=24.9.0 <25` (testado historicamente em `^22.19.0 \|\| >=24.0.0`) |
 | **Plataforma** | Todas as plataformas (Plugin host + cartão de configurações Web; acesso de saída REST/GraphQL do GitHub) |
 | **Modelos** | Qualquer um (revisão estática padrão é determinística; revisão por modelo é opcional) |
@@ -153,8 +153,8 @@ permissions:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
-    dsh-version: 0.3.0-rc.4
-    plugin-version: 0.10.7
+    dsh-version: 0.4.0-alpha.1
+    plugin-version: 0.10.8
 ```
 
 Fixe `dsh-version` e `plugin-version` para execuções reproduzíveis e prefira um PAT granular limitado apenas a essas quatro permissões.

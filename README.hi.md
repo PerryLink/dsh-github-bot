@@ -10,7 +10,7 @@
 *让 agent 直接处理 GitHub 的 PR、审查、Issue 与 CI——每个写操作先拿人类批准，token 永不落日志。*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (सत्यापित `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README.en.md) | [Español](README.es.md) | [Português](README.pt.md) | हिन्दी
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (सत्यापित `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से संबद्ध नहीं · [简体中文](README.md) | [English](README.en.md) | [Español](README.es.md) | [Português](README.pt.md) | हिन्दी
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -130,7 +130,7 @@ created pull request #7: https://github.com/o/r/pull/7 (main <- feat/shiny)
 
 | आयाम | स्थिति |
 |---|---|
-| **होस्ट** | DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` (`v0.3.0-rc.4` पर सत्यापित, 0.2 संगतता परीक्षणों सहित) |
+| **होस्ट** | DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` (`v0.4.0-alpha.1` पर सत्यापित, 0.2 संगतता परीक्षणों सहित) |
 | **Node.js** | `>=24.9.0 <25` (ऐतिहासिक रूप से `^22.19.0 \|\| >=24.0.0` पर परीक्षित) |
 | **प्लेटफ़ॉर्म** | सभी प्लेटफ़ॉर्म (होस्ट प्लगइन + वेब सेटिंग्स कार्ड; आउटबाउंड GitHub REST/GraphQL एक्सेस) |
 | **मॉडल** | कोई भी (डिफ़ॉल्ट स्थैतिक समीक्षा निश्चित है; मॉडल समीक्षा वैकल्पिक है) |
@@ -153,8 +153,8 @@ permissions:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
-    dsh-version: 0.3.0-rc.4
-    plugin-version: 0.10.7
+    dsh-version: 0.4.0-alpha.1
+    plugin-version: 0.10.8
 ```
 
 पुनरुत्पादनीय रन के लिए `dsh-version` और `plugin-version` पिन करें, और केवल इन्हीं चार अनुमतियों तक सीमित फ़ाइन-ग्रेन्ड PAT को प्राथमिकता दें।

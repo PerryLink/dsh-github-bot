@@ -10,7 +10,7 @@
 *让 agent 直接处理 GitHub 的 PR、审查、Issue 与 CI——每个写操作先拿人类批准，token 永不落日志。*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verified `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (verified `v0.4.0-alpha.1`) · Node `>=24.9.0 <25` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek · [简体中文](README.md) | English
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -130,7 +130,7 @@ All knobs are Schemastery `Config` fields; the Plugins page settings card report
 
 | Dimension | Status |
 |---|---|
-| **Host** | DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` (verified on `v0.3.0-rc.4`, with 0.2 compatibility tests) |
+| **Host** | DeepSeek Harness `>=0.4.0-alpha.1 <0.5.0-0` (verified on `v0.4.0-alpha.1`, with 0.2 compatibility tests) |
 | **Node.js** | `>=24.9.0 <25` (historically tested on `^22.19.0 \|\| >=24.0.0`) |
 | **Platform** | All platforms (Host plugin + Web settings card; outbound GitHub REST/GraphQL access) |
 | **Models** | Any (default static review is deterministic; model review is optional) |
@@ -153,8 +153,8 @@ permissions:
     task: review
     deepseek-api-key: ${{ secrets.DEEPSEEK_API_KEY }}
     github-token: ${{ github.token }}
-    dsh-version: 0.3.0-rc.4
-    plugin-version: 0.10.7
+    dsh-version: 0.4.0-alpha.1
+    plugin-version: 0.10.8
 ```
 
 Pin `dsh-version` and `plugin-version` for reproducible runs, and prefer a fine-grained PAT scoped only to these four permissions.
