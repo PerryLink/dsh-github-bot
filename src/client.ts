@@ -455,7 +455,7 @@ export const NS = 'dsh-github-bot'
  * form to the `plugins.item` entry instead. `@deepseek-ai/dsh-client-ui-plugin-manager`
  * owns that slot, so it must be composed for the card to mount at all.
  */
-export const inject = ['slots', 'locale', 'connection', 'remote', 'remote.credentials']
+export const inject = ['slots', 'locale', 'connection', 'remote', 'remote:credentials']
 
 export interface ClientContextLike {
   get(service: string): unknown
