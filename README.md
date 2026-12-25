@@ -10,7 +10,7 @@
 *GitHub PRs, reviews, issues and CI for DeepSeek Harness: approval-gated write tools, a CI composite action, a polling review bot, and a status-check gate.*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README.en.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0`（已验证 `v0.3.0-rc.4`） · Node `>=24.9.0 <25` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关 · 简体中文 | [English](README.en.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -130,7 +130,7 @@ created pull request #7: https://github.com/o/r/pull/7 (main <- feat/shiny)
 
 | 维度 | 说明 |
 |---|---|
-| **宿主版本** | DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0`（已于 `v0.3.0-rc.4` 验证，保留 0.2 兼容回归测试） |
+| **宿主版本** | DeepSeek Harness `>=0.3.0-rc.4 <0.5.0-0`（已于 `v0.3.0-rc.4` 验证，保留 0.2 兼容回归测试） |
 | **Node.js** | `>=24.9.0 <25`（历史兼容 `^22.19.0 \|\| >=24.0.0`） |
 | **运行平台** | 全平台（Host 插件 + Web 设置卡片；需出站访问 GitHub REST/GraphQL API） |
 | **模型兼容** | 任意模型（默认静态审查确定性运行，模型审查为可选项） |

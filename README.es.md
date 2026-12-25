@@ -10,7 +10,7 @@
 *让 agent 直接处理 GitHub 的 PR、审查、Issue 与 CI——每个写操作先拿人类批准，token 永不落日志。*
 
 <!-- automd:compat -->
-DSH `>=0.3.0-rc.4 <0.4.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Complemento comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README.en.md) | Español | [Português](README.pt.md) | [हिन्दी](README.hi.md)
+DSH `>=0.3.0-rc.4 <0.5.0-0` (verificado `v0.3.0-rc.4`) · Node `>=24.9.0 <25` · Apache-2.0 · Complemento comunitario, sin afiliación con DeepSeek · [简体中文](README.md) | [English](README.en.md) | Español | [Português](README.pt.md) | [हिन्दी](README.hi.md)
 <!-- /automd:compat -->
 
 <!-- automd:npm-downloads -->
@@ -130,7 +130,7 @@ Todos los parámetros son campos `Config` de Schemastery; la tarjeta de ajustes 
 
 | Dimensión | Estado |
 |---|---|
-| **Host** | DeepSeek Harness `>=0.3.0-rc.4 <0.4.0-0` (verificado en `v0.3.0-rc.4`, con pruebas de compatibilidad 0.2) |
+| **Host** | DeepSeek Harness `>=0.3.0-rc.4 <0.5.0-0` (verificado en `v0.3.0-rc.4`, con pruebas de compatibilidad 0.2) |
 | **Node.js** | `>=24.9.0 <25` (probado históricamente en `^22.19.0 \|\| >=24.0.0`) |
 | **Plataforma** | Todas las plataformas (Complemento host + tarjeta de ajustes web; acceso saliente REST/GraphQL de GitHub) |
 | **Modelos** | Cualquiera (la revisión estática predeterminada es determinista; la revisión con modelo es opcional) |
