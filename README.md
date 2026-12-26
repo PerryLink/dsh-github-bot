@@ -40,12 +40,20 @@ dsh plugin --profile web add dsh-github-bot
 # 或 tarball：dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 
 # 2. 配置 token（三选一；tokenSource: auto 按 credentials -> env -> gh 解析）
+# macOS / Linux
 export GITHUB_TOKEN=ghp_...
+# Windows PowerShell
+$env:GITHUB_TOKEN = "ghp_..."
 # 推荐写进 $DSH_HOME/.credentials.yaml，或已执行 gh auth login
 
 # 3. 验证已挂载
+# macOS / Linux
 dsh --profile web --dump-config | grep -A3 'id: dsh-github-bot'
+# Windows PowerShell
+dsh --profile web --dump-config | Select-String 'id: dsh-github-bot' -Context 0,3
 ```
+
+重启 profile 后可先发一条只读指令验活（例如：“列出 `owner/repo` 最近 5 个打开的 PR 和 CI 检查状态”）；所有写操作（建 PR、合并、评论、关 Issue）都会先弹出审批卡片。
 
 > **提示：** 也可在 DSH Desktop 内置市场中添加目录源 `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json` 浏览安装。卸载执行 `dsh plugin --profile web remove dsh-github-bot`。
 
@@ -174,7 +182,6 @@ permissions:
 
 - 社区分发与文档：[Gitee 镜像](https://gitee.com/perrylink/dsh-github-bot) · [dshfind 插件页](https://dshfind.com/plugins/PerryLink/dsh-github-bot) · [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-github-bot) · [DSH Market](https://dsh.market/) · [生态实测知识库](https://perrylink.github.io/dsh-plugin-guide/)
 - 互操作性：所有工具带命名空间、无服务键/slot/HTTP 路由冲突，`tools/pre-execute` 严格调用 `next()` 委托（`dsh-plugin-doctor` K10–K13 全 `pass`）。
-- 1024 商店渠道：`npm i -g dsh1024 && dsh1024 plugin --profile web add dsh-github-bot`
 - PerryLink 全部 99 个插件目录见 [插件家族列表](docs/family.md)。
 - 致谢：[@PerryLink](https://github.com/PerryLink)、[@JosephTian876](https://github.com/JosephTian876)（#11）、[@womeimingzi11](https://github.com/womeimingzi11)（#14）、[@AraragiEro](https://github.com/AraragiEro)（#6）、[@alexchenzl](https://github.com/alexchenzl)（#5）。
 

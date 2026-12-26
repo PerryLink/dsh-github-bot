@@ -45,6 +45,8 @@ export GITHUB_TOKEN=ghp_...
 
 # 3. Verifica el montaje
 dsh --profile web --dump-config | grep -A3 'id: dsh-github-bot'
+# Windows PowerShell
+dsh --profile web --dump-config | Select-String 'id: dsh-github-bot'
 ```
 
 > **Consejo:** También disponible en DSH Desktop Market mediante la fuente de catálogo `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json`. Desinstala con `dsh plugin --profile web remove dsh-github-bot`.
@@ -174,7 +176,6 @@ Fija `dsh-version` y `plugin-version` para ejecuciones reproducibles y prefiere 
 
 - Distribución y guías: [Gitee Mirror](https://gitee.com/perrylink/dsh-github-bot) · [dshfind](https://dshfind.com/plugins/PerryLink/dsh-github-bot) · [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-github-bot) · [DSH Market](https://dsh.market/) · [Plugin Guide](https://perrylink.github.io/dsh-plugin-guide/)
 - Interoperabilidad: Herramientas con espacio de nombres, cero conflictos de servicio/slot/ruta HTTP, `tools/pre-execute` delega limpiamente mediante `next()` (`dsh-plugin-doctor` K10–K13 todos `pass`).
-- Canal 1024 Store: `npm i -g dsh1024 && dsh1024 plugin --profile web add dsh-github-bot`
 - Catálogo completo de los 99 complementos PerryLink: [Plugin Family](docs/family.md).
 - Créditos: [@PerryLink](https://github.com/PerryLink), [@JosephTian876](https://github.com/JosephTian876) (#11), [@womeimingzi11](https://github.com/womeimingzi11) (#14), [@AraragiEro](https://github.com/AraragiEro) (#6), [@alexchenzl](https://github.com/alexchenzl) (#5).
 

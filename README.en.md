@@ -40,12 +40,20 @@ dsh plugin --profile web add dsh-github-bot
 # or local tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 
 # 2. Provide a GitHub token (tokenSource: auto resolves credentials -> env -> gh)
+# macOS / Linux
 export GITHUB_TOKEN=ghp_...
+# Windows PowerShell
+$env:GITHUB_TOKEN = "ghp_..."
 # Recommended: store in $DSH_HOME/.credentials.yaml, or sign in via gh auth login
 
 # 3. Verify mounted
+# macOS / Linux
 dsh --profile web --dump-config | grep -A3 'id: dsh-github-bot'
+# Windows PowerShell
+dsh --profile web --dump-config | Select-String 'id: dsh-github-bot' -Context 0,3
 ```
+
+After restarting your profile, try a read-only first prompt in chat (for example: *"List the 5 most recent open PRs and CI check statuses in `owner/repo`"*); every write operation (PR create/merge, comment, issue close) prompts for approval first.
 
 > **Tip:** Also available in DSH Desktop Market via catalog source `https://perrylink-dsh-catalog.perrylink.workers.dev/catalog-source.json`. Remove with `dsh plugin --profile web remove dsh-github-bot`.
 
@@ -174,7 +182,6 @@ Pin `dsh-version` and `plugin-version` for reproducible runs, and prefer a fine-
 
 - Distribution & guides: [Gitee Mirror](https://gitee.com/perrylink/dsh-github-bot) · [dshfind](https://dshfind.com/plugins/PerryLink/dsh-github-bot) · [OpenSSF Scorecard](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-github-bot) · [DSH Market](https://dsh.market/) · [Plugin Guide](https://perrylink.github.io/dsh-plugin-guide/)
 - Interoperability: Namespaced tools, zero service/slot/HTTP route conflicts, `tools/pre-execute` delegates cleanly via `next()` (`dsh-plugin-doctor` K10–K13 all `pass`).
-- 1024 Store channel: `npm i -g dsh1024 && dsh1024 plugin --profile web add dsh-github-bot`
 - Full catalog of all 99 PerryLink plugins: [Plugin Family](docs/family.md).
 - Credits: [@PerryLink](https://github.com/PerryLink), [@JosephTian876](https://github.com/JosephTian876) (#11), [@womeimingzi11](https://github.com/womeimingzi11) (#14), [@AraragiEro](https://github.com/AraragiEro) (#6), [@alexchenzl](https://github.com/alexchenzl) (#5).
 
