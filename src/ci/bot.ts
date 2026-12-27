@@ -144,8 +144,15 @@ export function registerCiBot(ctx: Context, commands: CommandsService, state: Gi
   /**
    * One polling tick; the scan loop owns its own concurrency guard.
    */
+  const fiber = (ctx as { fiber?: { signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
   const tick = (): void => {
-    if (polling) void scan().catch(() => {})
+    if (!polling || fiber?.signal?.aborted) return
+    const pending = scan(fiber?.signal).catch(() => {})
+    if (typeof fiber?.task === 'function') {
+      fiber.task(pending)
+    } else {
+      void pending
+    }
   }
 
   // The polling loop runs as a registry-owned background job (`github-ci-N`)

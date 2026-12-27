@@ -18,4 +18,12 @@ declare module '@deepseek-ai/dsh-llm/message' {
   }
 }
 
+// DSH 0.4.0-alpha.3 / 0.4.0-rc.1 moved MessageSourceMap augmentation to '@deepseek-ai/dsh-llm/types'.
+declare module '@deepseek-ai/dsh-llm/types' {
+  interface MessageSourceMap {
+    /** A notice dsh-github-bot queued for the model on a human command's behalf. */
+    'dsh-github-bot': { kind: 'dsh-github-bot' } & ContextFormed
+  }
+}
+
 export {}

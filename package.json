@@ -60,7 +60,10 @@
     "pull-request",
     "code-review",
     "ci",
-    "issue-tracker"
+    "issue-tracker",
+    "dsh",
+    "perrylink",
+    "github"
   ],
   "license": "Apache-2.0",
   "publishConfig": {
@@ -74,7 +77,7 @@
     "node": ">=24.9.0 <25",
     "dsh": ">=0.3.0-rc.4 <0.4.0-0 || >=0.4.0-alpha.1 <0.5.0-0"
   },
-  "packageManager": "pnpm@11.7.0",
+  "packageManager": "pnpm@11.28.5",
   "dsh": {
     "manifestVersion": 1,
     "bundle": {
