@@ -194,7 +194,9 @@ function askReason(toolName: string, args: Record<string, unknown>, state: Githu
  * @returns the effect disposer.
  */
 export function registerApprovalGate(ctx: Context, state: GithubState): () => void {
+  const fiber = (ctx as unknown as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
   return ctx.on('tools/pre-execute', async (exec, next): Promise<PreToolDecision> => {
+    if (fiber?.isDisposed || fiber?.signal?.aborted) return next()
     if (!WRITE_TOOLS.has(exec.name)) return next()
     const action = ACTION_BY_TOOL[exec.name]
     if (action === undefined || !state.config.allowedActions.includes(action)) {

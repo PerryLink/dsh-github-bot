@@ -133,10 +133,26 @@ export function hasReviewMarker(body: string | undefined, headSha: string): bool
   return body !== undefined && body.includes(reviewMarker(headSha))
 }
 
-/** A review-timeout signal combining the caller's and the configured deadline. */
-function timeoutSignal(state: GithubState, signal?: AbortSignal): AbortSignal {
-  const deadline = AbortSignal.timeout(state.config.requestTimeoutMs)
-  return signal === undefined ? deadline : AbortSignal.any([signal, deadline])
+/** Leak-free timeout scope combining the caller's signal and the configured deadline. */
+function createTimeoutScope(timeoutMs: number, signal?: AbortSignal): { signal: AbortSignal; dispose: () => void } {
+  const controller = new AbortController()
+  if (signal?.aborted) {
+    controller.abort(signal.reason)
+    return { signal: controller.signal, dispose: () => {} }
+  }
+  const onAbort = () => controller.abort(signal?.reason)
+  signal?.addEventListener('abort', onAbort, { once: true })
+  const timer = setTimeout(() => {
+    controller.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError'))
+  }, timeoutMs)
+  timer.unref?.()
+  return {
+    signal: controller.signal,
+    dispose: () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+    },
+  }
 }
 
 /** Conclude the verdict from the findings under the configured `failOn` policy. */
@@ -244,7 +260,15 @@ function buildReviewBody(headSha: string, prFindings: readonly Finding[], overri
  * @returns the structured outcome; failures are token-free error variants.
  */
 export async function runCiPipeline(state: GithubState, options: CiRunOptions): Promise<CiRunOutcome> {
-  const signal = timeoutSignal(state, options.signal)
+  const scope = createTimeoutScope(state.config.requestTimeoutMs, options.signal)
+  try {
+    return await runCiPipelineWithSignal(state, options, scope.signal)
+  } finally {
+    scope.dispose()
+  }
+}
+
+async function runCiPipelineWithSignal(state: GithubState, options: CiRunOptions, signal: AbortSignal): Promise<CiRunOutcome> {
   const maxDiffChars = options.maxDiffChars !== undefined && options.maxDiffChars > 0 ? Math.floor(options.maxDiffChars) : state.config.maxDiffChars
   const postComments = options.task !== 'analyze' && (options.postComments ?? state.config.ci.postComments)
   const postCheck = options.task !== 'analyze' && (options.postCheck ?? true)

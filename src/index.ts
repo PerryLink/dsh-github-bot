@@ -140,5 +140,7 @@ export function applyWithDeps(ctx: Context, config: PluginConfig, deps: PluginDe
  * @param config - validated Schemastery configuration (defaults applied).
  */
 export function apply(ctx: Context, config: PluginConfig) {
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  if (fiber?.isDisposed || fiber?.signal?.aborted) return
   applyWithDeps(ctx, config)
 }

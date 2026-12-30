@@ -144,9 +144,9 @@ export function registerCiBot(ctx: Context, commands: CommandsService, state: Gi
   /**
    * One polling tick; the scan loop owns its own concurrency guard.
    */
-  const fiber = (ctx as { fiber?: { signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal; task?: <T>(p: PromiseLike<T>) => PromiseLike<T> } }).fiber
   const tick = (): void => {
-    if (!polling || fiber?.signal?.aborted) return
+    if (!polling || fiber?.isDisposed || fiber?.signal?.aborted) return
     const pending = scan(fiber?.signal).catch(() => {})
     if (typeof fiber?.task === 'function') {
       fiber.task(pending)
