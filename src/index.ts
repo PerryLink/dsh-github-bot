@@ -40,6 +40,7 @@ import { registerCommands } from './commands.ts'
 import { registerCiBot } from './ci/bot.ts'
 import { ciRunTool } from './ci/tool.ts'
 import { Config, type Config as PluginConfig } from './config.ts'
+import { isFiberLive } from '@perrylink/dsh-core/runtime/lifecycle'
 
 export const name = 'dsh-github-bot'
 
@@ -140,7 +141,6 @@ export function applyWithDeps(ctx: Context, config: PluginConfig, deps: PluginDe
  * @param config - validated Schemastery configuration (defaults applied).
  */
 export function apply(ctx: Context, config: PluginConfig) {
-  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
-  if (fiber?.isDisposed || fiber?.signal?.aborted) return
+  if (!isFiberLive(ctx)) return
   applyWithDeps(ctx, config)
 }
