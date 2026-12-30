@@ -217,7 +217,8 @@
     "oxlint": "0.18.1",
     "react": "19.3.1",
     "typescript": "^5.7.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.0",
+    "@perrylink/dsh-core": "^0.1.0"
   },
   "funding": {
     "type": "individual",
