@@ -2,6 +2,6 @@
   "meta": {
     "title": "GitHub Bot",
     "description": "GitHub PRs, reviews, issues and CI for DeepSeek Harness: approval-gated write tools, CI composite action, polling review bot, and status-check gate.",
-    "detail": "README.en.md"
+    "detail": "docs/MARKET-en.md"
   }
 }

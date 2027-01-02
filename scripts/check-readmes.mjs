@@ -1,23 +1,32 @@
-// Cross-checks the documentation against the source:
-// 1. Every README's table-of-contents anchor links resolve against its own
-//    headings using GitHub-style slugs (emoji/CJK/Devanagari kept, punctuation
-//    stripped — including `&`, which GitHub drops while keeping the surrounding
-//    hyphens — spaces → hyphens, ASCII lowercased). The 📚-marked
-//    table-of-contents heading itself is exempt from the must-be-referenced
-//    rule: it is the navigation index, not a target.
-// 2. Every tool name in src/tools.ts and every config key in src/config.ts is
-//    mentioned in every README (drift guard for the zh/en docs).
-// 3. No README pins a versioned tarball name (dsh-github-x.y.z.tgz) — the
-//    tarball channel must stay version-agnostic so it cannot go stale.
-// 4. CHANGELOG.md carries a `## [<version>]` section for package.json's
-//    current version.
+// Cross-checks the 11-language documentation against the source:
+// 1. Every standard hyphenated README exists, has the same H2 section count as
+//    README.md, and includes the canonical install command.
+// 2. Every README's table-of-contents anchor links resolve against its own
+//    headings using GitHub-style slugs.
+// 3. Every tool name in src/tools.ts and every config key in src/config.ts is
+//    mentioned in every README (config keys checked with docs/configuration.md).
+// 4. No README pins a versioned tarball name (dsh-github-x.y.z.tgz).
+// 5. CHANGELOG.md carries a `## [<version>]` section for package.json's version.
 // Usage: node scripts/check-readmes.mjs
 import { readFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const FILES = ['README.md', 'README.en.md']
+const FILES = [
+  'README.md',
+  'README-en.md',
+  'README-zh-TW.md',
+  'README-ja.md',
+  'README-ko.md',
+  'README-hi.md',
+  'README-es.md',
+  'README-pt.md',
+  'README-fr.md',
+  'README-de.md',
+  'README-ru.md',
+]
+const INSTALL_CMD = 'dsh plugin --profile web add dsh-github-bot'
 
 /** GitHub-slugger-compatible slug for one heading line (without the `## `). */
 function slug(heading) {
@@ -28,11 +37,6 @@ function slug(heading) {
     .replace(/\s+/g, '-')
     .replace(/&/g, '')
     .replace(/[.,:;!?()'"·—•*]/g, '')
-}
-
-/** The 📚 heading is the table of contents itself, never a link target. */
-function isTocHeading(heading) {
-  return heading.includes('📚')
 }
 
 /** Extract tool names from `name: '…'` literals in src/tools.ts. */
@@ -68,6 +72,8 @@ const pkgVersion = version()
 const configDocPath = join(root, 'docs', 'configuration.md')
 const configDocText = existsSync(configDocPath) ? readFileSync(configDocPath, 'utf8') : ''
 
+let expectedHeadingCount = null
+
 for (const file of FILES) {
   const filePath = join(root, file)
   if (!existsSync(filePath)) {
@@ -77,6 +83,18 @@ for (const file of FILES) {
   }
   const text = readFileSync(filePath, 'utf8')
   const headings = text.split('\n').filter(line => /^## /.test(line)).map(line => line.slice(3))
+  if (expectedHeadingCount === null) {
+    expectedHeadingCount = headings.length
+  } else if (headings.length !== expectedHeadingCount) {
+    console.log(`${file}: heading count mismatch (${headings.length} !== ${expectedHeadingCount})`)
+    failed = true
+  }
+
+  if (!text.includes(INSTALL_CMD)) {
+    console.log(`${file}: missing install command "${INSTALL_CMD}"`)
+    failed = true
+  }
+
   const anchors = [...text.matchAll(/\]\(#([^)]+)\)/g)].map(match => decodeURIComponent(match[1]))
   const broken = anchors.filter(anchor => !headings.some(heading => slug(heading) === anchor))
   if (broken.length > 0) {
@@ -116,5 +134,5 @@ if (existsSync(join(root, 'CHANGELOG.md'))) {
   failed = true
 }
 
-console.log(`inventory: ${tools.length} tools, ${keys.length} config keys, version ${pkgVersion}`)
+console.log(`inventory: ${FILES.length} READMEs, ${tools.length} tools, ${keys.length} config keys, version ${pkgVersion}`)
 process.exitCode = failed ? 1 : 0
