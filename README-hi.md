@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` (`0.4.1-alpha.1` PTC डिफ़ॉल्ट मो
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![dsh-github-bot स्वीकृति जीवनचक्र: PR निर्माण, रिव्यू पोस्ट, अपडेट और मर्ज tools/pre-execute गेट पर रुकते हैं](docs/assets/dsh-github-bot-hero-en-light.webp)

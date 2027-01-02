@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0`（`0.4.1-alpha.1` PTC デフォルトモード検証
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![dsh-github-bot 承認ライフサイクル：PR 作成・レビュー投稿・更新・マージの各書き込み段階は tools/pre-execute 承認ゲートで停止](docs/assets/dsh-github-bot-hero-en-light.webp)

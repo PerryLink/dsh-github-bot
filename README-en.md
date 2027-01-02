@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` (verified on `0.4.1-alpha.1` PTC default mode) · No
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![dsh-github-bot approval lifecycle: PR creation, review posting, update, and merge stop at the tools/pre-execute approval gate](docs/assets/dsh-github-bot-hero-en-light.webp)

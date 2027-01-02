@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0`（已驗證 `0.4.1-alpha.1` PTC 預設模式） · N
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![dsh-github-bot 審批生命週期：建立、審查、更新、合併四個寫入階段均停在 tools/pre-execute 審批閘門等待人類批准](docs/assets/dsh-github-bot-hero-zh-light.webp)

@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` (`0.4.1-alpha.1` PTC 기본 모드 검증) · Node `
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![dsh-github-bot 승인 수명 주기: PR 생성, 리뷰 게시, 업데이트, 병합 쓰기 단계는 tools/pre-execute 승인 게이트에서 정지](docs/assets/dsh-github-bot-hero-en-light.webp)

@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` (verifiziert auf `0.4.1-alpha.1` im PTC-Standardmodu
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![Freigabe-Lebenszyklus von dsh-github-bot: PR-Erstellung, Review-Posting, Update und Merge stoppen am tools/pre-execute-Gate](docs/assets/dsh-github-bot-hero-en-light.webp)

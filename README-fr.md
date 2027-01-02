@@ -6,6 +6,8 @@ DSH `>=0.4.0-rc.1 <0.5.0-0` (vérifié sur `0.4.1-alpha.1` en mode PTC par défa
 
 ```sh
 dsh plugin --profile web add dsh-github-bot
+# or git channel: dsh plugin --profile web add github:PerryLink/dsh-github-bot
+# or tarball: dsh plugin --profile web add ./dsh-github-bot-<version>.tgz
 ```
 
 ![Cycle d'approbation de dsh-github-bot : création, publication de revue, mise à jour et fusion de PR s'arrêtent au portail tools/pre-execute](docs/assets/dsh-github-bot-hero-en-light.webp)
